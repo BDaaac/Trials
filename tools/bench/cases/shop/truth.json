@@ -1,0 +1,18 @@
+{
+  "bugs": [
+    {
+      "id": "lru",
+      "file": "src/cache.js",
+      "from": 1,
+      "to": 21,
+      "what": "Чтение не освежает запись."
+    },
+    {
+      "id": "mutate",
+      "file": "src/catalog.js",
+      "from": 1,
+      "to": 7,
+      "what": "sort изменяет переданный массив."
+    }
+  ]
+}

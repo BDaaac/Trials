@@ -1,0 +1,1 @@
+{"log":"COURT_STEP вызван split_bill(100, 3)\nCOURT_STEP получен результат: [34, 33, 33]\nCOURT_STEP сумма частей: 100, ожидалось: 100\nCOURT_STEP число частей: 3, разброс: 1\n","ms":1972,"cases":[{"name":"court_probe.CourtF01Test.test_split_bill_preserves_total","status":"passed","message":""}],"outcome":"PASSED","detail":""}

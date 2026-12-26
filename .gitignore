@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+__pycache__/
+# Исходные записи музыки: условия сервиса, в репозиторий не входят
+tools/audio/source/
+shots/

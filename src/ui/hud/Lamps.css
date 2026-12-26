@@ -1,0 +1,42 @@
+/* Табло опыта: заголовок и исход в одной строке, ниже крупная пара, ниже лампы. Всё над головами трибун */
+.trial:has(.lamps) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(18 * var(--u)); width: min(calc(700 * var(--u) * min(var(--text), 1.1)), 43cqw); padding-block: calc(8 * var(--u)) calc(11 * var(--u)); }
+.hud__left > .trial:has(.lamps) { margin-top: 0; }
+.trial:has(.lamps) > * { grid-column: 1 / -1; }
+.trial:has(.lamps) > .trial__title { grid-column: 1; }
+.trial:has(.lamps) > .trial__out { grid-area: 1 / 2; margin-top: 0; }
+.trial:has(.lamps) > .trial__pair { grid-template-columns: auto auto; margin-top: calc(4 * var(--u)); }
+.trial:has(.lamps) .trial__pair > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6em; padding-block: calc(4 * var(--u)); }
+.trial:has(.lamps) .trial__pair dd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.6rem; line-height: 1.15; }
+.trial:has(.lamps) .trial__got dd { color: #ff9fb1; }
+/* Опыта не было: причина словами программы, на всю ширину */
+.trial__out code { flex: 1 1 100%; overflow-wrap: anywhere; font-size: 1rem; color: var(--iris); }
+.trial:has(.lamps) > .trial__out:has(code) { grid-area: 2 / 1 / 3 / -1; }
+
+.lamps { display: flex; align-items: center; gap: calc(4 * var(--u)) calc(16 * var(--u)); margin-top: calc(8 * var(--u)); line-height: 1.15; }
+.lamps--none { font-size: 1rem; color: var(--muted-ink); }
+.lamps__title { flex: none; max-width: 6em; font-size: 1rem; color: var(--muted-ink); }
+.lamps__title b { color: var(--iris); }
+.lamps__row { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(8 * var(--u)); }
+.lamp { --l: #46e36a; display: flex; align-items: center; gap: 0.45em; min-width: 0; font: 700 1rem / 1.1 var(--font-text); animation: lamp-on 520ms ease-out backwards; }
+@keyframes lamp-on { from { opacity: 0; } }
+.lamp span { min-width: 0; overflow-wrap: anywhere; }
+.lamp i { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; color: var(--ink); background: radial-gradient(circle at 38% 32%, #fff 0 12%, var(--l) 46%); border: calc(2.5 * var(--u)) solid var(--white); }
+.lamp i svg { width: 62%; height: 62%; }
+/* Форма своя у каждого исхода: круг, скошенный квадрат, погасшая пунктирная */
+.lamp--broken { --l: #ff5c7f; }
+.lamp--broken i { border-radius: 28%; corner-shape: bevel; }
+.lamp--void i { background: var(--ink-3); color: var(--white); border-style: dashed; border-color: #9a9eb0; }
+
+/* Мало высоты: подпись и число рядом, подписи ламп остаются */
+@container hud (max-height: 40rem) {
+  .hud__left > .trial:has(.lamps) { padding-block: calc(4 * var(--u)) calc(6 * var(--u)); }
+  .hud__left > .trial:has(.lamps) .trial__pair { display: grid; }
+  .trial:has(.lamps) .trial__title { font-size: 1.1rem; }
+  .trial:has(.lamps) .trial__pair > div { flex-wrap: nowrap; padding-block: 0; }
+  .trial:has(.lamps) .trial__pair dd { font-size: 1.25rem; line-height: 1.1; }
+  .trial:has(.lamps) .trial__pair dt { font-size: 0.8125rem; }
+  .hud__left .trial__out code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lamps { margin-top: calc(4 * var(--u)); }
+  .lamp { font-size: 0.875rem; }
+  .lamps__title { font-size: 0.875rem; }
+}

@@ -1,0 +1,15 @@
+diff --git a/ledger/money.py b/ledger/money.py
+index 6e3a1cc..9c1c9aa 100644
+--- a/ledger/money.py
++++ b/ledger/money.py
+@@ -8,8 +8,8 @@ def split_bill(total: int, people: int) -> list[int]:
+     """
+     if people < 1:
+         raise ValueError("нужен хотя бы один участник")
+-    share = total // people
+-    return [share] * people
++    share, remainder = divmod(total, people)
++    return [share + 1] * remainder + [share] * (people - remainder)
+ 
+ 
+ def format_amount(cents: int) -> str:

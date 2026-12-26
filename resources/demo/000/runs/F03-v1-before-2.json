@@ -1,0 +1,1 @@
+{"log":"COURT_STEP Разных кодов на 40 билетах: 40, ожидалось 40\n","ms":2241,"cases":[{"name":"court_probe.CourtF03.test_codes_differ","status":"passed","message":""}],"outcome":"PASSED","detail":""}

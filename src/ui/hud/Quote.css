@@ -1,0 +1,42 @@
+/* Плашки кода стоят у левого края: лицо говорящего в середине кадра остаётся открытым */
+.quotes { --ms: 420ms; position: relative; z-index: 2; display: grid; justify-items: start; width: min(calc(420 * var(--u) * min(var(--text), 1.2)), 26cqw); margin: calc(12 * var(--u)) 0 0 calc(22 * var(--u)); }
+.quotes--duel { position: absolute; left: 28cqw; top: calc(62 * var(--u)); width: 31cqw; margin: 0; }
+.quotes--duel.quotes--left { left: 38cqw; }
+
+.quote { --c: var(--pink); position: relative; display: grid; gap: calc(3 * var(--u)); width: 100%; min-width: 0; padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u)); text-align: left; color: var(--white); background: var(--ink); border: calc(3 * var(--u)) solid var(--white); border-left: calc(10 * var(--u)) solid var(--c); box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink), calc(8 * var(--u)) calc(9 * var(--u)) 0 calc(2 * var(--u)) var(--ink); }
+.quote--codex { --c: var(--akira); }
+.quote--agy { --c: var(--iris); }
+.quote:hover { background: #1a1c28; }
+.quote:hover .quote__where { text-decoration: underline; }
+.quote--answer { width: calc(100% - 26 * var(--u)); margin: calc(9 * var(--u)) 0 0 calc(26 * var(--u)); animation: quote-in var(--ms) cubic-bezier(0.22, 0.8, 0.3, 1) backwards; }
+@keyframes quote-in { from { translate: calc(-70 * var(--u)) 0; opacity: 0; } }
+.quote.is-missing { border-style: dashed; border-left-style: dashed; }
+
+.quote__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8em; min-width: 0; }
+.quote__head b { flex: none; color: color-mix(in srgb, var(--c) 78%, var(--white)); font: italic 900 1.25rem / 1.3 var(--font-display); text-transform: uppercase; }
+.quote__where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 1rem / 1.3 var(--font-code); }
+.quote__code { position: relative; display: grid; font-size: 1.0625rem; line-height: 1.42; user-select: none; }
+.quote__code > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote--rows .quote__code > span { display: block; text-overflow: ellipsis; white-space: pre; }
+.quote__foot { display: flex; flex-wrap: wrap; gap: 0 1em; font-size: 1rem; line-height: 1.3; color: var(--muted-ink); }
+.quote__mark { display: inline-flex; align-items: center; gap: 0.35em; font-weight: 700; }
+.quote__mark--found { color: #6df08b; }
+.quote__mark--missing { color: var(--iris); }
+
+/* Черта ложится, когда вторая цитата уже встала. Код под ней читается */
+.quote__strike { --s: var(--pink); position: absolute; left: -3%; right: -3%; top: calc(50% - 2 * var(--u)); height: calc(5 * var(--u)); rotate: -1.3deg; background: var(--s); pointer-events: none; animation: quote-strike 300ms cubic-bezier(0.5, 0, 0.2, 1) calc(var(--ms) * 0.8) backwards; }
+.quote__strike--codex { --s: var(--akira); }
+.quote__strike--agy { --s: var(--iris); }
+@keyframes quote-strike { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Рядом с протоколом запись уже видна, а место нужно лицам */
+.has-protocol .quotes { display: none; }
+/* Мало высоты: обвинение под ответом сжато до первой строки */
+@container hud (max-height: 34rem) {
+  .quotes { margin-top: 0; }
+  .quote { padding-block: calc(3 * var(--u)) calc(5 * var(--u)); }
+  .quote__code { line-height: 1.3; }
+  .quote--accuse:not(:last-child) .quote__foot, .quote--accuse:not(:last-child) .quote__code > span:not(:first-child) { display: none; }
+  .quote--accuse:not(:last-child) .quote__code > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+  .quote--accuse.quote--rows:not(:last-child) .quote__code > span::after { content: ' …'; }
+}

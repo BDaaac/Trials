@@ -1,0 +1,18 @@
+{
+  "bugs": [
+    {
+      "id": "split",
+      "file": "ledger/money.py",
+      "from": 5,
+      "to": 14,
+      "what": "Остаток от деления теряется, сумма частей меньше total."
+    },
+    {
+      "id": "touch",
+      "file": "ledger/periods.py",
+      "from": 4,
+      "to": 17,
+      "what": "Соприкасающиеся периоды не объединяются."
+    }
+  ]
+}

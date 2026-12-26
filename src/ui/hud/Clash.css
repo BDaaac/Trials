@@ -1,0 +1,81 @@
+/* Врезка возражения: вход 160 мс, удержание, уход клиньев. Белой вспышки нет, рисунок заменяет кадр сдвигом. */
+.clash { --life: var(--m-objection); position: absolute; z-index: 1; inset: 0; overflow: hidden; container-type: size; pointer-events: none; animation: clash-life var(--life) linear both; }
+@keyframes clash-life { from { visibility: visible; } to { visibility: visible; } }
+
+.clash__sky { position: absolute; inset: 0; animation: clash-sky var(--life) both; }
+@keyframes clash-sky {
+  0% { clip-path: polygon(-10% 92%, 110% 22%, 110% 24%, -10% 94%); animation-timing-function: var(--ease-snap); }
+  20% { clip-path: polygon(-10% -110%, 110% -110%, 110% 210%, -10% 210%); }
+  88% { clip-path: polygon(-10% -110%, 110% -110%, 110% 210%, -10% 210%); animation-timing-function: var(--ease-in); }
+  100% { clip-path: polygon(-10% 92%, 110% 22%, 110% 24%, -10% 94%); }
+}
+.clash__sky .backdrop { z-index: 0; }
+.clash__hero { position: absolute; top: 1cqh; height: 78cqh; }
+.clash__hero--claude { left: 23.5cqw; top: 5cqh; }
+.clash__hero--codex { left: 37cqw; z-index: 1; }
+.clash__hero--agy { left: 51cqw; top: 9cqh; }
+
+.clash__wedge { position: absolute; inset: 0 -2cqw; }
+.clash__wedge > span { position: absolute; inset: 0; overflow: hidden; }
+/* Клинья чуть больше кадра белой кромки под ними */
+.clash__wedge::before { content: ''; position: absolute; inset: 0; background: var(--white); }
+.clash__wedge > span::before { content: ''; position: absolute; inset: 0; background: url('../style/tx/hatch-ink.svg') 0 0 / calc(180 * var(--u)), var(--bg); }
+.clash__wedge--claude { --bg: var(--pink); }
+.clash__wedge--codex { --bg: var(--akira); }
+.clash__wedge--agy { --bg: var(--iris); }
+.clash__wedge--left > span { clip-path: polygon(0 20%, 46.500% 60%, 27% 100%, 0 100%); }
+.clash__wedge--left::before { clip-path: polygon(0 18.600%, 47.600% 59.600%, 28% 100%, 0 100%); }
+.clash__wedge--right > span { clip-path: polygon(100% 17%, 76% 38%, 60% 76%, 53% 100%, 100% 100%); }
+.clash__wedge--right::before { clip-path: polygon(100% 15.600%, 75.200% 37.400%, 59% 76%, 52% 100%, 100% 100%); }
+.clash__wedge--left { animation: clash-left var(--life) both; }
+.clash__wedge--right { animation: clash-right var(--life) both; }
+@keyframes clash-left {
+  0% { translate: -60% 24%; animation-timing-function: var(--ease-snap); } 24% { translate: 0; animation-timing-function: linear; }
+  88% { translate: 1.2% -0.6%; animation-timing-function: var(--ease-in); } 100% { translate: -60% 24%; }
+}
+@keyframes clash-right {
+  0% { translate: 60% -20%; animation-timing-function: var(--ease-snap); } 24% { translate: 0; animation-timing-function: linear; }
+  88% { translate: -1.2% 0.6%; animation-timing-function: var(--ease-in); } 100% { translate: 60% -20%; }
+}
+/* Два взгляда полосами: сверху обвинитель, снизу возразивший. Косой стык идёт вдоль возгласа. */
+.clash__band { position: absolute; inset: 0; }
+.clash__band::before { content: ''; position: absolute; inset: 0; background: var(--bg); }
+.clash__band > span { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+/* Взгляд заполняет свою половину кадра, а не весь: видны оба глаза */
+.clash__band i { position: absolute; inset: 0 0 37%; container-type: size; }
+.clash__band--low i { inset: 38% 0 0; }
+.clash__band--top::before { clip-path: polygon(0 0, 100% 0, 100% 37.500%, 0 63.500%); }
+.clash__band--top > span { clip-path: polygon(0 0, 100% 0, 100% 36%, 0 62%); }
+.clash__band--low::before { clip-path: polygon(0 63.500%, 100% 37.500%, 100% 100%, 0 100%); }
+.clash__band--low > span { clip-path: polygon(0 65%, 100% 39%, 100% 100%, 0 100%); }
+.clash__band--top { animation: clash-top var(--life) both; }
+.clash__band--low { animation: clash-low var(--life) both; }
+@keyframes clash-top {
+  0% { translate: -101% 26%; animation-timing-function: var(--ease-snap); } 24% { translate: 0; animation-timing-function: linear; }
+  88% { translate: 0; animation-timing-function: var(--ease-in); } 100% { translate: -101% 26%; }
+}
+@keyframes clash-low {
+  0% { translate: 101% -26%; animation-timing-function: var(--ease-snap); } 24% { translate: 0; animation-timing-function: linear; }
+  88% { translate: 0; animation-timing-function: var(--ease-in); } 100% { translate: 101% -26%; }
+}
+/* Глаза попадают в --cx, --cy клина при любом листе */
+.clash__face { position: absolute; width: var(--w); height: auto; max-width: none; left: calc(var(--cx) - var(--ex) * var(--w)); top: calc(var(--cy) - var(--ey) * 1.5 * var(--w)); scale: var(--flip) 1; }
+.clash__wedge--left .clash__face { --w: 94cqw; --cx: 15.5cqw; --cy: 50cqh; }
+.clash__wedge--right .clash__face { --w: 98cqw; --cx: 82cqw; --cy: 51cqh; }
+
+.clash__cry { position: absolute; left: 25cqw; top: 33cqh; width: 56cqw; height: 40cqh; rotate: -15deg; animation: clash-cry var(--life) both; }
+@keyframes clash-cry {
+  0%, 10% { scale: 1.6; opacity: 0; animation-timing-function: var(--ease-snap); } 11% { opacity: 1; } 30% { scale: 0.97; opacity: 1; } 36% { scale: 1; animation-timing-function: linear; }
+  88% { scale: 1.03; opacity: 1; animation-timing-function: var(--ease-in); } 100% { scale: 1.1 0; opacity: 1; }
+}
+.clash__slab { position: absolute; inset: 10% 0 6%; width: 100%; height: 84%; overflow: visible; }
+.clash__splat { width: 34cqw; height: 34cqw; }
+.clash__splat--a { left: 6cqw; top: -13cqw; }
+.clash__splat--b { left: 20cqw; top: 5cqw; }
+.clash__word { position: absolute; inset: 10% 5% 8% 9%; display: flex; align-items: center; justify-content: center; color: var(--ink); font: italic 900 9.1cqw / 1 var(--font-display); text-transform: uppercase; }
+.clash__word b { display: block; transform: scaleY(1.62) skewX(-4deg); -webkit-text-stroke: 0.012em currentColor; animation: clash-letter calc(var(--life) * 0.3) var(--ease-snap) calc(var(--life) * 0.12 + var(--i) * 9ms) backwards; }
+@keyframes clash-letter { from { translate: 0 calc((var(--i) - 5) * 1.1cqh); rotate: calc((var(--i) - 5) * 3deg); } }
+
+/* Мягкий режим: без лучей и без белых кромок, вход короче по размаху */
+[data-soft] .clash__wedge::before { background: var(--ink); }
+[data-soft] .clash__splat { display: none; }

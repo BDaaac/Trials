@@ -1,0 +1,6 @@
+/* Общий вход и уход плашек зала: короткий сдвиг с проявлением, без рывка */
+.soft { display: contents; }
+.soft > * { animation: soft-in 360ms cubic-bezier(0.22, 0.8, 0.3, 1) backwards; }
+.soft.is-leaving > * { animation: soft-out var(--m-nav) ease-in forwards; }
+@keyframes soft-in { from { translate: 0 calc(18 * var(--u)); opacity: 0; } }
+@keyframes soft-out { to { translate: 0 calc(-10 * var(--u)); opacity: 0; } }

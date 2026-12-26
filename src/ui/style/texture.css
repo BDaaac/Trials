@@ -1,0 +1,46 @@
+/* Фактуры-классы. Их можно вешать на любой блок с непрозрачным фоном. */
+
+/* Гравюрная штриховка: tx-hatch тёмная, tx-hatch--light светлая по туши. Сила через --hatch. */
+.tx-hatch, .tx-grain { position: relative; isolation: isolate; }
+.tx-hatch::after, .tx-grain::after {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  pointer-events: none;
+  background: url('./tx/hatch-ink.svg') 0 0 / calc(180 * var(--u));
+  opacity: var(--hatch, 0.22);
+  border-radius: inherit;
+}
+.tx-hatch--light::after { background-image: url('./tx/hatch-light.svg'); opacity: var(--hatch, 0.1); }
+.tx-grain::after { background-image: url('./tx/grain.svg'); background-size: 240px; opacity: var(--hatch, 0.5); }
+
+/* Полутон: точки растут к краю, куда смотрит --dots-to. */
+.tx-dots {
+  --dots: var(--akira);
+  background-image: radial-gradient(circle, var(--dots) 32%, transparent 36%);
+  background-size: calc(8 * var(--u)) calc(8 * var(--u));
+  mask-image: linear-gradient(var(--dots-to, 0deg), #000, transparent);
+}
+
+/* Миллиметровка */
+.tx-grid {
+  background-color: var(--sky);
+  background-image:
+    linear-gradient(rgb(140 115 255 / 0.2) 1px, transparent 1px), linear-gradient(90deg, rgb(140 115 255 / 0.2) 1px, transparent 1px);
+  background-size: calc(9 * var(--u)) calc(9 * var(--u));
+}
+
+/* Бумага: только под плотным тёмным текстом. */
+.tx-paper { background: url('./tx/paper.svg') 0 0 / 320px var(--paper); color: var(--ink); color-scheme: light; }
+
+/* Рваный край и шершавая печать: фильтры лежат в <InkDefs/>. */
+.fx-torn { filter: url('#tc-torn'); }
+.fx-rough { filter: url('#tc-rough'); }
+
+/* Наклейка: белый контур и жёстко смещённая тень вокруг любого силуэта. */
+.fx-sticker {
+  --o: calc(3 * var(--u));
+  filter: drop-shadow(var(--o) 0 var(--white)) drop-shadow(calc(-1 * var(--o)) 0 var(--white))
+    drop-shadow(0 var(--o) var(--white)) drop-shadow(0 calc(-1 * var(--o)) var(--white))
+    drop-shadow(calc(8 * var(--u)) calc(8 * var(--u)) 0 var(--ink));
+}
+.fx-hard { filter: drop-shadow(calc(8 * var(--u)) calc(9 * var(--u)) 0 var(--ink)); }

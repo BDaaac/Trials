@@ -1,0 +1,32 @@
+/* Сцена слева от папки: координаты эталона, привязка к левому нижнему углу */
+/* Рисунок не держит нижний предел --u: в узком окне он уменьшается вместе с кадром */
+.book { --u: min(100vw / 1672, 100vh / 941); position: absolute; left: 0; bottom: 0; width: calc(100% - var(--form) - 34 * var(--u)); height: calc(869 * var(--u)); }
+.book__cast { position: absolute; inset: 0; }
+.book__hero { position: absolute; animation: book-up var(--m-camera) var(--ease-snap) backwards; }
+@keyframes book-up { from { transform: translateY(16%); opacity: 0; } }
+.book__hero--off { filter: grayscale(1) brightness(0.72) contrast(0.85); }
+.book__hero--codex { left: calc(134 * var(--u)); top: calc(-62 * var(--u)); height: calc(820 * var(--u)); }
+.book__hero--claude { left: calc(-190 * var(--u)); top: calc(110 * var(--u)); height: calc(1040 * var(--u)); animation-name: book-up-flip; animation-delay: 60ms; }
+@keyframes book-up-flip { from { transform: scaleX(-1) translateY(16%); opacity: 0; } }
+/* При крупном тексте папка шире: Ирис отходит влево, чтобы лицо не ушло под неё */
+.book__hero--agy { left: calc((286 - (var(--text) - 1) * 230) * var(--u)); top: calc(222 * var(--u)); height: calc(820 * var(--u)); animation-delay: 120ms; }
+
+.book__tome { position: absolute; left: calc(-22 * var(--u)); bottom: calc(-26 * var(--u)); width: calc(100% + 62 * var(--u)); height: calc(296 * var(--u)); container-type: inline-size; animation: book-up var(--m-camera) var(--ease-snap) 40ms backwards; }
+.book__art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(calc(8 * var(--u)) calc(-2 * var(--u)) 0 rgb(8 9 13 / 0.5)); }
+.book__raven { position: absolute; left: 50%; top: calc(48 * var(--u)); width: calc(116 * var(--u)); translate: -34% 0; filter: grayscale(0.35) contrast(1.1); }
+
+.book__tags { position: absolute; inset: auto calc(76 * var(--u)) calc(100 * var(--u)) calc(50 * var(--u)); display: flex; justify-content: space-between; align-items: center; gap: 0; }
+.book__tag { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.35em; min-height: var(--tap); padding: calc(3 * var(--u)) 2.9cqw calc(3 * var(--u)) 2.5cqw; color: var(--paper); white-space: nowrap; font: italic 900 min(calc(36 * var(--u) * var(--text-d)), 4.1cqw) / 1.2 var(--font-display); text-transform: uppercase; transform: skewY(-3deg); transition: translate var(--m-hover) var(--ease-snap); }
+.book__tag::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(var(--slant)); background: var(--ink); box-shadow: 0 0 0 calc(2.5 * var(--u)) #7d8192; transition: background-color var(--m-hover); }
+.book__tag i { display: grid; place-items: center; width: 0.95em; height: 0.95em; border: calc(2.5 * var(--u)) solid currentColor; }
+.book__tag i svg { width: 100%; height: 100%; }
+.book__tag.is-on { color: var(--ink); }
+.book__tag.is-on::before { background: var(--role); box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--ink), 0 0 0 calc(5 * var(--u)) var(--white); }
+.book__tag--claude { --role: #ff8cc4; }
+.book__tag--codex { --role: var(--akira); rotate: 1deg; }
+.book__tag--agy { --role: var(--yellow); }
+/* Нет связи: штриховка и знак, не только цвет */
+.book__tag.is-bad.is-on::before { background: repeating-linear-gradient(90deg, rgb(8 9 13 / 0.2) 0 calc(4 * var(--u)), transparent 0 calc(12 * var(--u))) var(--role); }
+.book__tag:hover { translate: 0 calc(-4 * var(--u)); }
+.book__tag:focus-visible { outline: none; box-shadow: none; }
+.book__tag:focus-visible::before { box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink), 0 0 0 calc(8 * var(--u)) var(--white), 0 0 0 calc(11 * var(--u)) var(--pink); }

@@ -1,0 +1,23 @@
+{
+ "baseSha": "6d2dda4a2065f41fecf8ca1305dabaf19ae7c206",
+ "digest": "6b8a70a8fc4e266493ce8b371254d794e22d1eb98fcbd9b2ea17c5d2922f822e",
+ "files": [
+  "README.md",
+  "ledger/__init__.py",
+  "ledger/money.py",
+  "ledger/paging.py",
+  "ledger/periods.py",
+  "tests/__init__.py",
+  "tests/test_ledger.py"
+ ],
+ "excluded": [],
+ "inScope": [
+  "README.md",
+  "ledger/__init__.py",
+  "ledger/money.py",
+  "ledger/paging.py",
+  "ledger/periods.py",
+  "tests/__init__.py",
+  "tests/test_ledger.py"
+ ]
+}

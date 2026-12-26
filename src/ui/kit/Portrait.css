@@ -1,0 +1,31 @@
+.hero { display: block; aspect-ratio: 2 / 3; object-fit: contain; pointer-events: none; }
+/* Контровой свет: узкая цветная кромка сверху и сбоку плюс слабое сияние. Тёмные волосы и костюм не тонут в фоне. */
+.hero--claude { --rim: #e06ac0; }
+.hero--codex { --rim: #35c3ea; }
+.hero--agy { --rim: #f0b040; }
+.hero--shadow {
+  filter: drop-shadow(calc(1.6 * var(--u)) calc(-1.4 * var(--u)) 0 var(--rim, #a48cff))
+    drop-shadow(0 0 calc(12 * var(--u)) color-mix(in srgb, var(--rim, #a48cff) 38%, transparent))
+    drop-shadow(calc(9 * var(--u)) calc(6 * var(--u)) 0 rgb(8 6 20 / 0.75));
+}
+.hero--flip, .portrait img.flip { transform: scaleX(-1); }
+.raven { display: block; object-fit: contain; pointer-events: none; }
+
+/* Рамка — контейнер размеров: лист масштабируется от её высоты, лицо встаёт в центр. */
+.portrait { position: relative; display: block; container-type: size; height: 100%; aspect-ratio: 1.7; flex: none; }
+.portrait__bg, .portrait__clip { position: absolute; inset: 0; clip-path: var(--cut); }
+.portrait--slant { --cut: polygon(9% 0, 100% 0, 91% 100%, 0 100%); }
+.portrait--box { --cut: none; aspect-ratio: 1; }
+.portrait--photo { --cut: none; aspect-ratio: 0.86; background: #fbf8f1; box-shadow: 0 0 0 2px var(--ink), calc(5 * var(--u)) calc(6 * var(--u)) 0 rgb(8 9 13 / 0.55); }
+.portrait--photo > .portrait__bg, .portrait--photo > .portrait__clip { inset: 6cqh 6cqh 12cqh; }
+.portrait__clip { overflow: hidden; }
+.portrait__clip img { --w: calc(var(--zoom) * 100cqh); position: absolute; width: var(--w); max-width: none; left: calc(50cqw - var(--fx) * var(--w)); top: calc(54cqh - var(--fy) * 1.5 * var(--w)); }
+.portrait__clip img.flip { left: calc(50cqw - (1 - var(--fx)) * var(--w)); }
+/* По вертикали clip: невидимый низ листа иначе добавляет пустую прокрутку в списке */
+.portrait--pop .portrait__clip { overflow: visible clip; inset: -34cqh 0 0; clip-path: polygon(-10% 0, 110% 0, 106% 25.500%, 91% 100%, 0 100%, 9% 25.500%); }
+.portrait--pop .portrait__clip img { --w: calc(var(--zoom) * 104cqh); top: calc(88cqh - var(--fy) * 1.5 * var(--w)); }
+
+.portrait--blue .portrait__bg { background: linear-gradient(rgb(140 115 255 / 0.22) 1px, transparent 1px) 0 0 / 100% calc(8 * var(--u)), linear-gradient(90deg, rgb(140 115 255 / 0.22) 1px, transparent 1px) 0 0 / calc(8 * var(--u)) 100%, var(--sky); }
+.portrait--role .portrait__bg { background: radial-gradient(circle, rgb(8 9 13 / 0.5) 30%, transparent 34%) 0 0 / calc(9 * var(--u)) calc(9 * var(--u)), linear-gradient(120deg, var(--role) 55%, color-mix(in srgb, var(--role) 70%, var(--ink))); }
+.portrait--mono .portrait__bg { background: url('../style/tx/hatch-ink.svg') 0 0 / calc(180 * var(--u)), #d9d3c6; }
+.portrait--dim img { filter: grayscale(1) contrast(0.85) brightness(0.8); }

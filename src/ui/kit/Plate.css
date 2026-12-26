@@ -1,0 +1,60 @@
+.plate {
+  --bg: var(--ink); --fg: var(--white); --rim: var(--white);
+  position: relative; isolation: isolate;
+  display: inline-block; max-width: 100%;
+  padding: var(--s1) calc(22 * var(--u));
+  color: var(--fg);
+}
+.plate::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  transform: skewX(var(--slant));
+  background: var(--bg);
+  border: var(--line) solid var(--ink);
+  box-shadow: 0 0 0 var(--line) var(--rim);
+}
+.plate__in { display: flex; align-items: baseline; gap: 0.35em; min-width: 0; font: italic 700 var(--t-body) / 1.25 var(--font-text); }
+.plate--sm .plate__in { font-size: var(--t-small); }
+.plate--lg .plate__in { font-size: 1.5rem; }
+.plate--lg { padding-block: var(--s2); }
+
+.plate--ink { --bg: var(--ink); --fg: var(--white); }
+.plate--paper { --bg: var(--paper); --fg: var(--ink); }
+.plate--yellow { --bg: var(--yellow); --fg: var(--ink); }
+.plate--pink { --bg: var(--pink); --fg: var(--white); }
+.plate--cyan { --bg: var(--akira); --fg: var(--ink); }
+
+.plate--slash-start { padding-left: calc(64 * var(--u)); }
+.plate--slash-end { padding-right: calc(64 * var(--u)); }
+.plate--slash-start::after, .plate--slash-end::after {
+  content: ''; position: absolute; z-index: -1; inset-block: calc(4 * var(--u));
+  width: calc(36 * var(--u));
+  transform: skewX(calc(var(--slant) * 1.6));
+  background: repeating-linear-gradient(90deg, currentColor 0 calc(6 * var(--u)), transparent 0 calc(13 * var(--u)));
+}
+.plate--slash-start::after { left: calc(16 * var(--u)); }
+.plate--slash-end::after { right: calc(16 * var(--u)); }
+
+.nameline { font: italic 900 1.2em / 1.2 var(--font-display); text-transform: uppercase; }
+.nameline__cli { font-weight: 700; white-space: nowrap; }
+
+.caseplate__id { font: italic 900 1.45em / 1.1 var(--font-display); }
+.caseplate__sep { color: var(--pink-deep); font-weight: 700; }
+.caseplate__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+
+/* Ярусы имени: чёрный, бумажный, цвет роли. Каждый следующий сдвинут вправо. */
+.nameplate { --role: var(--pink); --role-fg: var(--white); display: grid; justify-items: start; width: max-content; transform: skewY(-3deg); filter: drop-shadow(calc(5 * var(--u)) calc(6 * var(--u)) 0 rgb(0 0 0 / 0.55)); }
+.nameplate--cyan { --role: var(--akira); --role-fg: var(--ink); }
+.nameplate--yellow { --role: var(--yellow); --role-fg: var(--ink); }
+.nameplate > p { position: relative; isolation: isolate; }
+.nameplate > p::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-22deg); background: var(--ink); box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--white); }
+.nameplate__name { z-index: 2; padding: calc(6 * var(--u)) calc(64 * var(--u)) calc(6 * var(--u)) calc(46 * var(--u)); color: var(--white); font: italic 900 calc(66 * var(--u) * var(--text-d)) / 1.2 var(--font-display); text-transform: uppercase; }
+.nameplate__name::after { content: ''; position: absolute; right: calc(18 * var(--u)); bottom: calc(10 * var(--u)); width: calc(30 * var(--u)); height: calc(34 * var(--u)); transform: skewX(-28deg); background: linear-gradient(90deg, var(--role) 40%, transparent 0 60%, var(--role) 0); }
+.nameplate__cli { z-index: 3; margin: calc(-8 * var(--u)) 0 0 calc(52 * var(--u)); padding: 0 calc(38 * var(--u)) 0 calc(30 * var(--u)); color: var(--ink); font: italic 700 calc(30 * var(--u) * var(--text-d)) / 1.3 var(--font-text); }
+.nameplate > .nameplate__cli::before { background: var(--paper); box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--ink); }
+.nameplate__role { z-index: 1; margin: calc(-2 * var(--u)) 0 0 calc(26 * var(--u)); padding: calc(4 * var(--u)) calc(44 * var(--u)) calc(5 * var(--u)) calc(70 * var(--u)); color: var(--role-fg); font: italic 700 calc(36 * var(--u) * var(--text-d)) / 1.25 var(--font-text); }
+.nameplate > .nameplate__role::before { background: linear-gradient(90deg, transparent 0 calc(12 * var(--u)), var(--ink) 0 calc(16 * var(--u)), transparent 0 calc(24 * var(--u)), var(--ink) 0 calc(28 * var(--u)), transparent 0) var(--role); box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--ink); }
+
+.nameplate--tag .nameplate__name { padding: 0 calc(30 * var(--u)) 0 calc(20 * var(--u)); font-size: calc(36 * var(--u) * var(--text-d)); }
+.nameplate--tag .nameplate__name::after { content: none; }
+.nameplate--tag > .nameplate__name::before { box-shadow: calc(-5 * var(--u)) calc(5 * var(--u)) 0 0 var(--role); }
+.nameplate--tag .nameplate__cli { margin: calc(-1 * var(--u)) 0 0 calc(12 * var(--u)); padding: 0 calc(16 * var(--u)); font-size: calc(22 * var(--u) * var(--text-d)); }

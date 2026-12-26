@@ -1,0 +1,54 @@
+/* Три диагональные панели во всю высоту. --a…--d: границы сверху, снизу каждая сдвинута влево на --lean. */
+.cast { --lean: 12.5%; --p1: 38.5%; --p2: 71%; }
+.cast__row { position: absolute; inset: 0; }
+.cast__panel { position: absolute; inset: 0; overflow: clip; animation: cast-in var(--m-camera) var(--ease-snap) calc(var(--i) * 80ms) backwards; }
+@keyframes cast-in { from { transform: translateY(9%); opacity: 0; } }
+.cast__panel:nth-child(2) { animation-name: cast-in-down; }
+@keyframes cast-in-down { from { transform: translateY(-9%); opacity: 0; } }
+.cast__panel--claude { --x: 0%; --role: var(--pink); clip-path: polygon(0 0, var(--p1) 0, calc(var(--p1) - var(--lean)) 100%, 0 100%); }
+.cast__panel--codex { --x: 29%; --role: var(--akira); clip-path: polygon(var(--p1) 0, var(--p2) 0, calc(var(--p2) - var(--lean)) 100%, calc(var(--p1) - var(--lean)) 100%); }
+.cast__panel--agy { --x: 62%; --role: var(--yellow); clip-path: polygon(var(--p2) 0, 100% 0, 100% 100%, calc(var(--p2) - var(--lean)) 100%); }
+/* Лучи цвета роли бьют из-за головы */
+.cast__rays { position: absolute; left: calc(var(--x) - 6%); top: -10%; width: 50%; height: 120%; background: repeating-conic-gradient(from 8deg at 50% 38%, var(--role) 0 7deg, transparent 0 26deg); mask: radial-gradient(circle at 50% 38%, transparent 20%, rgb(0 0 0 / 0.8) 42%, rgb(0 0 0 / 0.3) 80%); }
+[data-soft] .cast__rays { opacity: 0.35; }
+.cast__splat { left: calc(var(--x) + 18%); top: 6%; width: calc(420 * var(--u)); height: calc(420 * var(--u)); }
+
+/* Крупный текст поднимает плашки, поэтому герои поднимаются вместе с ними */
+.cast__hero { --u: min(100vw / 1672, 100vh / 941); --y: 70; position: absolute; height: calc(1180 * var(--u)); top: calc((var(--y) - (var(--text) - 1) * 130) * var(--u)); }
+.cast__panel--claude .cast__hero { left: calc(-104 * var(--u)); }
+.cast__panel--codex .cast__hero { left: calc(50% - 440 * var(--u)); --y: 26; }
+.cast__panel--agy .cast__hero { right: calc(-130 * var(--u)); --y: 96; }
+.cast__panel--off .cast__hero { filter: grayscale(1) contrast(0.9) drop-shadow(calc(9 * var(--u)) calc(6 * var(--u)) 0 rgb(8 9 13 / 0.9)); }
+.cast__panel--off .cast__rays { background: repeating-conic-gradient(from 8deg at 50% 38%, var(--ink-3) 0 7deg, transparent 0 26deg); }
+
+/* Плашки: общая тёмная подложка снизу, чтобы подписи не спорили с рисунком */
+.cast__panel::after { content: ''; position: absolute; inset: auto 0 0; height: calc(230 * var(--u)); background: linear-gradient(transparent, rgb(8 9 13 / 0.88) 62%); }
+.cast__card { position: absolute; z-index: 1; bottom: calc(112 * var(--u) * var(--text-d)); display: grid; justify-items: start; width: calc(400 * var(--u)); }
+.cast__panel--claude .cast__card { left: calc(40 * var(--u)); }
+.cast__panel--codex .cast__card { left: calc(31% + 14 * var(--u)); }
+.cast__panel--agy .cast__card { left: calc(63% + 34 * var(--u)); }
+.cast__info { position: relative; isolation: isolate; margin: var(--s1) 0 0 calc(6 * var(--u)); padding: var(--s1) calc(22 * var(--u)) var(--s2); color: var(--ink); max-width: 100%; }
+.cast__info::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(-8deg); background: var(--paper); box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--ink), calc(6 * var(--u)) calc(7 * var(--u)) 0 calc(2.5 * var(--u)) var(--ink); }
+.cast__duty { font-size: var(--t-small); line-height: 1.25; }
+.cast__state { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); margin-top: calc(2 * var(--u)); font-size: var(--t-body); }
+.cast__state small { font: 400 var(--t-small) / 1.2 var(--font-code); color: var(--muted-paper); }
+
+.cast__cut { position: absolute; top: 0; bottom: 0; width: 100%; left: 0; background: var(--white); filter: drop-shadow(calc(4 * var(--u)) 0 0 var(--ink)); }
+.cast__cut--1 { clip-path: polygon(calc(var(--p1) - 4 * var(--u)) 0, calc(var(--p1) + 4 * var(--u)) 0, calc(var(--p1) - var(--lean) + 4 * var(--u)) 100%, calc(var(--p1) - var(--lean) - 4 * var(--u)) 100%); }
+.cast__cut--2 { clip-path: polygon(calc(var(--p2) - 4 * var(--u)) 0, calc(var(--p2) + 4 * var(--u)) 0, calc(var(--p2) - var(--lean) + 4 * var(--u)) 100%, calc(var(--p2) - var(--lean) - 4 * var(--u)) 100%); }
+
+.cast__head { position: absolute; right: calc(-30 * var(--u)); top: calc(-14 * var(--u)); padding: calc(34 * var(--u)) calc(76 * var(--u)) calc(16 * var(--u)) calc(110 * var(--u)); isolation: isolate; color: var(--white); animation: cast-head var(--m-camera) var(--ease-snap) 160ms backwards; }
+@keyframes cast-head { from { transform: translateX(24%); opacity: 0; } }
+.cast__head::before { content: ''; position: absolute; z-index: -1; inset: calc(-40 * var(--u)) 0 0; background: var(--ink); clip-path: polygon(8% 34%, 100% 0, 100% 86%, 0 100%); }
+.cast__bolt { position: absolute; right: calc(20 * var(--u)); bottom: calc(-16 * var(--u)); width: calc(330 * var(--u)); height: calc(52 * var(--u)); background: var(--yellow); clip-path: polygon(0 100%, 30% 48%, 62% 40%, 58% 22%, 100% 0, 88% 58%, 55% 62%, 60% 82%); }
+
+.cast__foot { position: absolute; z-index: 2; inset: auto calc(22 * var(--u)) calc(14 * var(--u)) 0; display: flex; align-items: center; gap: var(--s4); }
+.cast__count { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 calc(50 * var(--u)) 0 calc(36 * var(--u)); isolation: isolate; position: relative; font: italic 700 calc(var(--t-control) * 1.15) / 1.2 var(--font-text); white-space: nowrap; }
+.cast__count::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 -40px; background: var(--ink); transform: skewX(var(--slant)); box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--white), calc(7 * var(--u)) 0 0 calc(2.5 * var(--u)) var(--pink); }
+.cast__dots { display: flex; gap: calc(9 * var(--u)); }
+.cast__dots i { width: calc(24 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #38e05b; }
+.cast__dots .is-off { border-radius: 0; rotate: 45deg; scale: 0.78; background: none; border: calc(3 * var(--u)) solid var(--error); }
+.cast__dots .is-wait { background: none; border: calc(3 * var(--u)) dotted var(--muted-ink); }
+.cast__go { margin-left: auto; }
+.cast__goin { display: flex; align-items: center; gap: 0.28em; }
+.cast__goin svg { width: 0.9em; height: 0.9em; }

@@ -1,0 +1,5 @@
+.notice { z-index: 2; max-width: calc(760 * var(--u)); }
+.notice .paper__in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s5); }
+.notice .paper__in > div { flex: 1 1 14em; min-width: 0; line-height: 1.3; }
+.notice b { font-size: var(--t-control); }
+.notice__icon { flex: none; font-size: 2.6rem; color: var(--pink-deep); }

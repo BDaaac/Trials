@@ -1,0 +1,39 @@
+{
+  "id": "001",
+  "demo": true,
+  "project": "DaoTranslate",
+  "branch": "main",
+  "createdAt": null,
+  "supplement": {
+    "F01": {
+      "title": "Двойная отправка",
+      "file": "retry.py",
+      "line": 7,
+      "endLine": 7,
+      "quote": "key = new_id()",
+      "severity": "high",
+      "trigger": "Сервер принял запрос, но ответ потерялся по тайм-ауту.",
+      "expected": "Повтор использует тот же ключ, на сервере остаётся одна операция.",
+      "expectedSource": "Комментарий в начале retry.py: запрос может выполниться до потери ответа.",
+      "observed": "Для повтора создаётся новый ключ, сервер выполняет вторую операцию.",
+      "consequence": "Одна задача выполняется дважды.",
+      "falsifier": "Сервер сам отсекает повтор по содержимому задачи."
+    },
+    "F02": {
+      "title": "Потеря задачи",
+      "file": "retry.py",
+      "line": 9,
+      "endLine": 9,
+      "severity": "medium",
+      "author": "claude"
+    },
+    "F03": {
+      "title": "Расход квоты",
+      "file": "retry.py",
+      "line": 6,
+      "endLine": 6,
+      "severity": "low",
+      "author": "agy"
+    }
+  }
+}

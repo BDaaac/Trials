@@ -1,0 +1,27 @@
+/* Таблички стоят у трибун. Координаты в кадре сцены 1672×941: --v один его пиксель. */
+.arena__cast { position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.arena__one { --v: min(100cqh / 941, 100cqw / 1672); position: absolute; left: calc(50cqw + (var(--x) - 836) * var(--v)); top: min(50cqh + (var(--y) - 470) * var(--v), 100cqh - 9.2rem); translate: -50% 0; display: grid; justify-items: center; }
+.arena__one--claude { --x: 350; --y: 748; }
+.arena__one--codex { --x: 836; --y: 520; }
+.arena__one--agy { --x: 1330; --y: 748; }
+/* Плоская сцена: герои стоят в ряд на 20, 50 и 80 % ширины */
+.hud:has(.scene-flat) .arena__one { top: 76cqh; }
+.hud:has(.scene-flat) .arena__one--claude { left: 21cqw; }
+.hud:has(.scene-flat) .arena__one--agy { left: 80cqw; }
+.arena__state { display: grid; justify-items: center; text-align: center; overflow-wrap: anywhere; position: relative; isolation: isolate; margin-top: calc(4 * var(--u)); padding: calc(4 * var(--u)) calc(16 * var(--u)); color: var(--white); line-height: 1.3; max-width: min(330 * var(--u), 34cqw); }
+.arena__state::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--ink); box-shadow: 0 0 0 var(--line) var(--white); }
+
+/* Крупный текст рядом с протоколом: у трибун остаются имя и состояние */
+@container hud (max-width: 54rem) {
+  .arena__one { top: min(50cqh + (var(--y) - 470) * var(--v), 100cqh - 7.6rem); }
+  .arena__one--codex { top: min(50cqh + (var(--y) - 470) * var(--v), 100cqh - 15.4rem); }
+  .arena__one .nameplate__cli, .arena__state > :nth-child(2) { display: none; }
+  .arena__state { max-width: 32cqw; padding-inline: calc(8 * var(--u)); font-size: var(--t-small); }
+}
+
+.arena__head { position: relative; z-index: 2; margin: calc(18 * var(--u)) 0 calc(20 * var(--u)) calc(6 * var(--u)); display: grid; justify-items: start; }
+.arena__head .display { white-space: nowrap; }
+/* Рядом с протоколом места мало: этап назван в пульте */
+.has-protocol .arena__head .display--xl { font-size: 2.6rem; }
+.has-protocol .arena__head .display + .display { display: none; }
+.arena__head .display + .display { margin: calc(-22 * var(--u)) 0 0 calc(70 * var(--u)); }

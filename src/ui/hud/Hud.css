@@ -1,0 +1,38 @@
+.hud { --panel-w: min(calc(660 * var(--u) * min(var(--text), 1.3)), 94vw); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+/* Кадр сцены начинается под верхней полосой: композиция совпадает с раскадровкой 1672×941 */
+.hud__stage { position: absolute; inset: calc(-1 * var(--nav-h)) 0 0; z-index: 0; }
+.hall-stage { position: absolute; inset: 0; }
+/* Общий план целиком стоит между полосой и пультом: видно и судью, и трибуны */
+.hud--arena .hud__stage { grid-area: 1 / 1; inset: 0; }
+.hud--arena .deck__now:not(:has(svg)) { display: none; }
+.hud--arena .deck__time { margin-left: auto; }
+/* Протокол открыт: сцена сужается, говорящий остаётся в свободной части */
+.has-protocol .hud__stage { right: calc(var(--panel-w) - 50 * var(--u)); }
+.hud__field { position: relative; z-index: 2; min-height: 0; min-width: 0; overflow: hidden; }
+.hud__main { position: relative; display: flex; flex-direction: column; height: 100%; container: hud / size; }
+.has-protocol .hud__main { margin-right: calc(var(--panel-w) - 26 * var(--u)); }
+
+/* Верх сцены: слева дело, справа действие и улика. Середина свободна для лиц. */
+.hud__top { position: relative; flex: 1; min-height: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: calc(20 * var(--u)); pointer-events: none; }
+.hud__top > * { pointer-events: auto; }
+@media (max-width: 1250px) {
+  .has-protocol .hud__top { flex-direction: column; justify-content: flex-start; gap: 0; }
+  .has-protocol .hud__right { align-self: flex-end; }
+  .has-protocol .hud__right .btn { --fs: 1.75rem; }
+}
+.hud__left { display: grid; justify-items: start; gap: calc(14 * var(--u)); min-width: 0; padding-top: calc(50 * var(--u)); }
+.hud__right { display: flex; flex-direction: column; align-items: flex-end; gap: calc(20 * var(--u)); max-height: 100%; min-height: 0; min-width: 0; padding: calc(18 * var(--u)) calc(30 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); }
+.hud__right > * { flex: none; }
+.hud__right .btn { white-space: nowrap; }
+/* Рядом с протоколом табло повторяло бы его записи и закрывало лица */
+.has-protocol .hud__top :is(.trial, .patchline) { display: none; }
+.hud__left { max-height: 100%; grid-template-rows: auto; }
+.hud__left > .trial { margin: calc(12 * var(--u)) 0 0 calc(24 * var(--u)); }
+
+/* Плашка дела: ворон с верхней полосы стоит на её кромке */
+.hud .caseplate { margin-left: calc(-14 * var(--u)); padding: calc(8 * var(--u)) calc(44 * var(--u)) calc(8 * var(--u)) calc(60 * var(--u)); max-width: calc(620 * var(--u)); }
+.hud .caseplate::after { content: ''; position: absolute; z-index: -2; left: 0; right: calc(-20 * var(--u)); bottom: calc(-15 * var(--u)); height: calc(40 * var(--u)); background: var(--pink); clip-path: polygon(0 40%, 100% 0, calc(100% - 26 * var(--u)) 46%, 0 100%); }
+.hud .caseplate .plate__in { font-size: 1.75rem; }
+
+.hud .panel { position: absolute; inset: 0 0 0 auto; }
+.hud .panel__body { display: grid; overflow: hidden; padding-bottom: 0; }

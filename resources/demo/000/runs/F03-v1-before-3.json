@@ -1,0 +1,1 @@
+{"log":"COURT_STEP Разных кодов на 40 билетах: 39, ожидалось 40\n","ms":6840,"cases":[{"name":"court_probe.CourtF03.test_codes_differ","status":"failed","message":"39 != 40 : COURT F03: ожидалось 40 разных кодов, получено 39"}],"outcome":"ASSERTION_FAILED","detail":"39 != 40 : COURT F03: ожидалось 40 разных кодов, получено 39"}

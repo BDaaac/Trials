@@ -1,0 +1,46 @@
+/* Чёрная плита с белой кромкой, плашка имени заходит на неё сверху */
+.speech { position: relative; z-index: 3; margin: 0 calc(74 * var(--u)) calc(18 * var(--u)) calc(58 * var(--u)); min-width: 0; }
+.speech__head { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)) calc(22 * var(--u)); width: max-content; max-width: calc(100% - 40 * var(--u)); margin: 0 0 calc(-16 * var(--u)) calc(26 * var(--u)); animation: speech-in var(--m-nav) var(--ease-snap); }
+@keyframes speech-in { from { translate: calc(-160 * var(--u)) 0; opacity: 0; } }
+.speech__head .plate--lg { padding-block: calc(5 * var(--u)); }
+.speech__head .plate--lg .plate__in { font-size: 1.7rem; }
+
+.speech__kind { --bg: var(--ink); --fg: var(--white); position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 0.4em; margin-bottom: calc(8 * var(--u)); padding: calc(2 * var(--u)) calc(20 * var(--u)); color: var(--fg); font: italic 900 1.35rem / 1.35 var(--font-display); text-transform: uppercase; }
+.speech__kind::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--slant)); background: var(--bg); box-shadow: 0 0 0 var(--line) var(--white), 0 0 0 calc(2 * var(--line)) var(--ink); }
+.speech__kind .kw { transform: scaleY(1.2); }
+.speech__kind--objection, .speech__kind--test, .speech__kind--step { --bg: var(--yellow); --fg: var(--ink); }
+.speech__kind--claim, .speech__kind--problem { --bg: var(--pink); }
+.speech__kind--verdict { --bg: var(--paper); --fg: var(--ink); }
+
+.speech__box { position: relative; isolation: isolate; display: grid; align-items: center; min-height: calc(112 * var(--u)); padding: calc(24 * var(--u)) calc(118 * var(--u)) calc(16 * var(--u)) calc(104 * var(--u)); color: var(--white); }
+.speech__box::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(var(--slant)); background: url('../style/tx/hatch-light.svg') 0 0 / calc(180 * var(--u)) var(--ink); background-blend-mode: soft-light; border: calc(4 * var(--u)) solid var(--white); box-shadow: 0 0 0 calc(4 * var(--u)) var(--ink), calc(12 * var(--u)) calc(12 * var(--u)) 0 calc(2 * var(--u)) var(--ink); }
+.speech__slashes { position: absolute; right: calc(34 * var(--u)); bottom: calc(4 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u)); transform: skewX(-28deg); background: linear-gradient(90deg, var(--pink) 38%, transparent 0 58%, var(--pink) 0); }
+
+.speech__text { position: relative; min-width: 0; padding-bottom: 0.12em; max-height: min(34vh, calc(290 * var(--u))); overflow: hidden auto; font: italic 700 2.125rem / 1.28 var(--font-text); overflow-wrap: anywhere; }
+.speech--short .speech__text { font-size: 3.6rem; line-height: 1.12; }
+.speech--mid .speech__text { font-size: 2.6rem; line-height: 1.2; }
+.has-protocol .speech--short .speech__text { font-size: 2.6rem; line-height: 1.2; }
+.has-protocol .speech--mid .speech__text { font-size: 2.125rem; line-height: 1.28; }
+.has-protocol .speech--long .speech__text { font-size: 1.75rem; line-height: 1.32; }
+.has-protocol .speech__box { padding-inline: calc(70 * var(--u)) calc(84 * var(--u)); }
+.speech__text p { user-select: text; }
+/* Объявление суда: одна строка у края, имя слева */
+.speech--slim { display: flex; align-items: stretch; width: fit-content; max-width: calc(100% - 132 * var(--u)); }
+.speech--slim .speech__head { flex: none; width: auto; max-width: 50%; margin: 0; }
+.speech--slim .speech__head .plate { height: 100%; padding-block: calc(2 * var(--u)); display: grid; align-items: center; }
+.speech--slim .speech__head .plate__in { font-size: 1.4rem; }
+.speech--slim :is(.speech__kind, .speech__slashes) { display: none; }
+.speech--slim .speech__box { flex: 0 1 auto; min-width: 0; min-height: calc(56 * var(--u)); margin-left: calc(-6 * var(--u)); padding: calc(6 * var(--u)) calc(44 * var(--u)) calc(4 * var(--u)) calc(40 * var(--u)); }
+.has-protocol .speech--slim .speech__box { padding-inline: calc(48 * var(--u)) calc(34 * var(--u)); }
+.has-protocol .speech--slim .nameline__cli { display: none; }
+.speech--slim .speech__text { font-size: 1.6rem; line-height: 1.25; }
+.speech__note { padding-bottom: 0.3em; max-height: 4.05em; overflow: hidden auto; font: 400 1.125rem / 1.35 var(--font-text); overflow-wrap: anywhere; }
+.speech__rest { visibility: hidden; }
+
+/* Узкое окно и открытый протокол: текущая запись уже подсвечена в нём, в зале остаются лица и дело */
+@media (max-width: 1250px) {
+  .has-protocol .speech--slim .speech__head, .has-protocol .hud__right > .etag { display: none; }
+  .has-protocol .speech--slim { max-width: calc(100% - 40 * var(--u)); }
+  .has-protocol .speech--slim .speech__box { margin-left: 0; }
+  .has-protocol .speech--slim .speech__text { font-size: 1.25rem; }
+}

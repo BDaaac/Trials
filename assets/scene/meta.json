@@ -1,0 +1,237 @@
+{
+ "ev-clock": {
+  "file": "ev-clock.webp",
+  "w": 1254,
+  "h": 1254,
+  "box": [
+   191,
+   27,
+   1046,
+   1189
+  ]
+ },
+ "eyes-agy-a": {
+  "file": "eyes-agy-a.webp",
+  "focus": [
+   0.52,
+   0.52
+  ]
+ },
+ "eyes-agy-b": {
+  "file": "eyes-agy-b.webp",
+  "focus": [
+   0.6,
+   0.54
+  ]
+ },
+ "eyes-claude-a": {
+  "file": "eyes-claude-a.webp",
+  "focus": [
+   0.5,
+   0.6
+  ]
+ },
+ "eyes-claude-b": {
+  "file": "eyes-claude-b.webp",
+  "focus": [
+   0.5,
+   0.56
+  ]
+ },
+ "eyes-codex-a": {
+  "file": "eyes-codex-a.webp",
+  "focus": [
+   0.53,
+   0.5
+  ]
+ },
+ "eyes-codex-b": {
+  "file": "eyes-codex-b.webp",
+  "focus": [
+   0.5,
+   0.52
+  ]
+ },
+ "eyes-raven-a": {
+  "file": "eyes-raven-a.webp",
+  "focus": [
+   0.43,
+   0.42
+  ]
+ },
+ "inv-claude": {
+  "file": "inv-claude.webp",
+  "focus": [
+   0.5,
+   0.48
+  ]
+ },
+ "recess": {
+  "file": "recess.webp",
+  "focus": [
+   0.66,
+   0.6
+  ]
+ },
+ "claim-claude": {
+  "file": "claim-claude.webp",
+  "focus": [
+   0.52,
+   0.42
+  ]
+ },
+ "clash-claude-codex": {
+  "file": "clash-claude-codex.webp",
+  "focus": [
+   0.56,
+   0.45
+  ]
+ },
+ "clash-codex-agy": {
+  "file": "clash-codex-agy.webp",
+  "focus": [
+   0.46,
+   0.45
+  ]
+ },
+ "verdict-confirmed": {
+  "file": "verdict-confirmed.webp",
+  "focus": [
+   0.2,
+   0.4
+  ]
+ },
+ "verdict-refuted": {
+  "file": "verdict-refuted.webp",
+  "focus": [
+   0.5,
+   0.5
+  ]
+ },
+ "claim-codex": {
+  "file": "claim-codex.webp",
+  "focus": [
+   0.46,
+   0.44
+  ]
+ },
+ "verdict-blocked": {
+  "file": "verdict-blocked.webp",
+  "focus": [
+   0.36,
+   0.55
+  ]
+ },
+ "verdict-insufficient": {
+  "file": "verdict-insufficient.webp",
+  "focus": [
+   0.62,
+   0.4
+  ]
+ },
+ "raven-throne-b": {
+  "file": "raven-throne-b.webp",
+  "focus": [
+   0.5,
+   0.45
+  ]
+ },
+ "lost-seat-codex": {
+  "file": "lost-seat-codex.webp",
+  "focus": [
+   0.68,
+   0.33
+  ]
+ },
+ "archive-2": {
+  "file": "archive-2.webp",
+  "focus": [
+   0.58,
+   0.7
+  ]
+ },
+ "concede-codex": {
+  "file": "concede-codex.webp",
+  "focus": [
+   0.52,
+   0.44
+  ]
+ },
+ "lab-1": {
+  "file": "lab-1.webp",
+  "focus": [
+   0.5,
+   0.34
+  ]
+ },
+ "concede-claude": {
+  "file": "concede-claude.webp",
+  "focus": [
+   0.5,
+   0.42
+  ]
+ },
+ "claim-claude-b": {
+  "file": "claim-claude-b.webp",
+  "focus": [
+   0.45,
+   0.42
+  ]
+ },
+ "claim-agy": {
+  "file": "claim-agy.webp",
+  "focus": [
+   0.52,
+   0.42
+  ]
+ },
+ "clash-claude-agy": {
+  "file": "clash-claude-agy.webp",
+  "focus": [
+   0.5,
+   0.45
+  ]
+ },
+ "concede-agy": {
+  "file": "concede-agy.webp",
+  "focus": [
+   0.5,
+   0.42
+  ]
+ },
+ "inv-codex": {
+  "file": "inv-codex.webp",
+  "focus": [
+   0.5,
+   0.48
+  ]
+ },
+ "inv-agy": {
+  "file": "inv-agy.webp",
+  "focus": [
+   0.52,
+   0.36
+  ]
+ },
+ "verdict-contested": {
+  "file": "verdict-contested.webp",
+  "focus": [
+   0.5,
+   0.4
+  ]
+ },
+ "patch-verified": {
+  "file": "patch-verified.webp",
+  "focus": [
+   0.48,
+   0.48
+  ]
+ },
+ "closed": {
+  "file": "closed.webp",
+  "focus": [
+   0.48,
+   0.38
+  ]
+ }
+}

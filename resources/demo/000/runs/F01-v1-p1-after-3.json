@@ -1,0 +1,1 @@
+{"log":"COURT_STEP Билет оплачен, в кассе 500 рублей\nCOURT_STEP Вызван refund(order) два раза подряд\nCOURT_STEP Отдано зрителю: 500 рублей, ожидалось 500 рублей\n","ms":1143,"cases":[{"name":"court_probe.CourtF01.test_money_returns_once","status":"passed","message":""}],"outcome":"PASSED","detail":""}

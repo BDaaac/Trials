@@ -1,0 +1,21 @@
+.trial { position: relative; width: calc(430 * var(--u) * min(var(--text), 1.2)); max-width: 100%; min-height: 0; overflow: hidden auto; padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u)); background: var(--ink); color: var(--white); border: calc(3 * var(--u)) solid var(--white); border-top: calc(9 * var(--u)) solid var(--yellow); box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink), calc(9 * var(--u)) calc(10 * var(--u)) 0 calc(2 * var(--u)) var(--ink); animation: trial-in var(--m-nav) var(--ease-snap); }
+.hud__left > .trial { animation-name: trial-in-left; }
+@keyframes trial-in-left { from { translate: -120% 0; } }
+@keyframes trial-in { from { translate: 110% 0; } }
+.trial__title { color: var(--yellow); font: italic 900 1.5rem / 1.35 var(--font-display); text-transform: uppercase; }
+.trial__title .kw { transform: scaleY(1.2); }
+.trial__steps { counter-reset: step; display: grid; gap: calc(4 * var(--u)); margin-top: calc(6 * var(--u)); font: 400 1rem / 1.35 var(--font-code); }
+.trial__steps li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); overflow-wrap: anywhere; }
+.trial__steps li::before { counter-increment: step; content: '›'; color: var(--pink); font-weight: 700; }
+.trial__steps li:last-child { color: var(--yellow); }
+.patchline { max-width: calc(430 * var(--u) * min(var(--text), 1.2)); display: grid; gap: calc(2 * var(--u)); padding: calc(8 * var(--u)) calc(18 * var(--u)); background: var(--ink); color: var(--white); border: calc(3 * var(--u)) solid var(--white); box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink); }
+.patchline__hint { font-size: 1rem; color: var(--yellow); }
+.patchline code { font-size: 1rem; overflow-wrap: anywhere; }
+.trial__pair { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)); margin-top: calc(10 * var(--u)); }
+.trial__pair > div { min-width: 0; padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u)); border: calc(2.5 * var(--u)) solid var(--success); }
+.trial__pair .trial__got { border-color: var(--error); border-style: dashed; }
+.trial__pair dt { font-size: 1rem; line-height: 1.25; }
+.trial__pair dd { font: 700 1.125rem / 1.25 var(--font-code); overflow-wrap: anywhere; }
+/* Мало высоты: остаются последний шаг и исход. Слева табло стоит над Рейной, а числа уже есть в плашке внизу */
+@container hud (max-height: 40rem) { .trial__steps li:not(:last-child), .hud__left > .trial .trial__pair { display: none; } }
+.trial__out { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1em; margin-top: calc(10 * var(--u)); }

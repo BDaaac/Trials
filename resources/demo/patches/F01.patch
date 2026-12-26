@@ -1,0 +1,11 @@
+--- a/retry.py
++++ b/retry.py
+@@ -4,7 +4,7 @@
+     ids = iter(("A17", "B29"))
+     new_id = lambda: next(ids)
+     for attempt in range(2):
+-        key = new_id()
++        key = task.id
+         try:
+             return post(task, key)
+         except TimeoutError:

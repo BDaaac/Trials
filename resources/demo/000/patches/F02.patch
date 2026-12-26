@@ -1,0 +1,11 @@
+diff --git a/kassa/prices.py b/kassa/prices.py
+index f0c918c..296986b 100644
+--- a/kassa/prices.py
++++ b/kassa/prices.py
+@@ -3,5 +3,5 @@
+ 
+ def ticket_price(base, discounts):
+     """Цена билета со всеми скидками."""
+-    total = sum(discounts)
++    total = min(sum(discounts), 50)
+     return base * (100 - total) // 100

@@ -1,0 +1,47 @@
+{
+  "maxClaims": 8,
+  "bugs": [
+    {
+      "id": "requeue",
+      "file": "courier/jobs.py",
+      "from": 15,
+      "to": 39,
+      "what": "Возвращённое задание сохраняет старый номер и обгоняет ждущие."
+    },
+    {
+      "id": "refresh",
+      "file": "courier/seen.py",
+      "from": 5,
+      "to": 33,
+      "what": "Старая запись в очереди сроков удаляет продлённый ключ раньше времени."
+    },
+    {
+      "id": "attempts",
+      "file": "courier/worker.py",
+      "from": 16,
+      "to": 33,
+      "what": "Задание запускается max_attempts + 1 раз."
+    },
+    {
+      "id": "monthend",
+      "file": "courier/calendar.py",
+      "from": 6,
+      "to": 23,
+      "what": "После короткого месяца день 31 навсегда становится 28."
+    },
+    {
+      "id": "rank",
+      "file": "courier/stats.py",
+      "from": 4,
+      "to": 16,
+      "what": "round вместо округления вверх даёт слишком малый ранг."
+    },
+    {
+      "id": "merge",
+      "file": "courier/config.py",
+      "from": 10,
+      "to": 22,
+      "what": "Вложенный словарь base изменяется на месте, DEFAULTS портятся."
+    }
+  ]
+}

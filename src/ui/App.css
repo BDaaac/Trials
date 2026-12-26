@@ -1,0 +1,9 @@
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: clip; }
+.app--bare { grid-template-rows: minmax(0, 1fr); }
+.app__stage { min-height: 0; min-width: 0; }
+
+.wipe { position: fixed; z-index: 50; inset: 0; translate: -135% 0; pointer-events: none; }
+.wipe i { position: absolute; inset: -2px -14%; transform: skewX(-14deg); background: var(--night); }
+/* Края полотна на тон светлее середины: ни розовой полосы, ни вспышки */
+.wipe i:first-child { inset-inline: -19% -19%; background: var(--sky); }
+[data-soft] .wipe i:first-child { background: var(--night); }

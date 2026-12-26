@@ -1,0 +1,16 @@
+.quiet { position: relative; isolation: isolate; z-index: 3; margin: 0 calc(74 * var(--u)) calc(18 * var(--u)) calc(58 * var(--u)); }
+.quiet::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(-8deg); background: url('../style/tx/hatch-light.svg') 0 0 / calc(180 * var(--u)) var(--ink); background-blend-mode: soft-light; border: calc(4 * var(--u)) solid var(--white); box-shadow: 0 0 0 calc(4 * var(--u)) var(--ink), calc(12 * var(--u)) calc(12 * var(--u)) 0 calc(2 * var(--u)) var(--ink); }
+.quiet__title { position: relative; isolation: isolate; width: max-content; max-width: 92%; margin-left: calc(34 * var(--u)); translate: 0 -62%; margin-bottom: calc(-16 * var(--u)); padding: calc(3 * var(--u)) calc(28 * var(--u)); color: var(--ink); font: italic 900 1.4rem / 1.3 var(--font-display); text-transform: uppercase; }
+.quiet__title::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(var(--slant)); background: var(--yellow); box-shadow: 0 0 0 var(--line) var(--ink), 0 0 0 calc(2 * var(--line)) var(--white); }
+.quiet__title .kw { transform: scaleY(1.25); }
+.quiet__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(26 * var(--u)); padding: 0 calc(44 * var(--u)) calc(9 * var(--u)); }
+.quiet__one { --c: #ff5cae; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(14 * var(--u)); min-width: 0; color: var(--white); }
+.quiet__one--codex { --c: var(--akira); }
+.quiet__one--agy { --c: var(--iris); }
+.has-protocol .quiet__list { grid-template-columns: 1fr; gap: calc(8 * var(--u)); }
+.quiet__name { line-height: 1.2; font-style: italic; font-weight: 700; }
+.quiet__name b { margin-right: 0.2em; color: var(--c); font: italic 900 1.4rem / 1.2 var(--font-display); text-transform: uppercase; }
+.quiet__state { align-items: flex-start; line-height: 1.3; }
+.quiet__state > span { min-width: 0; overflow-wrap: anywhere; }
+.quiet__facts { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 1em; font-size: var(--t-small); color: var(--muted-ink); font-variant-numeric: tabular-nums; }
+.quiet__facts b { color: var(--white); }

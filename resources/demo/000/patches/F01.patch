@@ -1,0 +1,13 @@
+diff --git a/kassa/desk.py b/kassa/desk.py
+index bcf3435..5fc0eea 100644
+--- a/kassa/desk.py
++++ b/kassa/desk.py
+@@ -17,6 +17,8 @@ class Desk:
+ 
+     def refund(self, order):
+         """Возвращает деньги за билет и сообщает, сколько отдано."""
++        if order.status != "оплачен":
++            return 0
+         self.cash -= order.price
+         order.status = "возвращён"
+         return order.price

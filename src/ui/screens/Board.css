@@ -1,0 +1,122 @@
+/* 05. Доска слева, трое справа, лента процесса снизу. --bw: доля ширины под доску. */
+.bd { --bw: 49%; --tape: calc(88 * var(--u) * min(var(--text), 1.15)); overflow: hidden; }
+.bd--l { --bw: 58%; }
+.bd--xl { --bw: 70%; }
+
+/* Герои */
+.bd__cast, .bd__names { position: absolute; inset: 0 0 var(--tape) calc(var(--bw) - 9%); }
+.bd__cast { animation: in-right var(--m-camera) var(--ease-snap) backwards; }
+.bd__names { animation: in-right var(--m-camera) var(--ease-snap) 90ms backwards; }
+.bd__hero { position: absolute; }
+.bd__names { pointer-events: none; }
+.bd__hero--claude { left: -8%; top: 4%; height: 116%; }
+.bd__hero--codex { left: 21%; top: -1%; height: 104%; }
+.bd__hero--agy { right: -4%; top: 29%; height: 124%; }
+.bd__hero.is-off { filter: grayscale(1) contrast(0.8) brightness(0.7); }
+.bd__name { position: absolute; }
+.bd__name--claude { left: 15.5%; top: 63%; }
+.bd__name--codex { left: 36%; top: 53%; }
+.bd__name--agy { right: 1%; top: 83%; }
+.bd--l .bd__hero--claude { left: -7%; }
+.bd--l .bd__name--claude { left: 18%; }
+.bd--xl .bd__hero--claude { left: -8%; top: 10%; height: 96%; }
+.bd--xl .bd__hero--codex { left: 30%; top: 4%; height: 100%; }
+.bd--xl .bd__hero--agy { right: -9%; top: 32%; height: 108%; }
+.bd--xl .bd__name--claude { left: 27%; top: 50%; }
+.bd--xl .bd__name--codex { left: 56%; top: 46%; }
+
+/* Доска: тёмный войлок в белой кромке, правый верхний угол срезан ступенью */
+.bd__board { position: absolute; left: 0; top: calc(26 * var(--u)); bottom: calc(var(--tape) - 14 * var(--u)); width: var(--bw); animation: in-left var(--m-camera) var(--ease-snap) backwards; }
+.bd__frame, .bd__cork { --cut: polygon(-3% 1.5%, 58% 0, 61% 2.2%, 97.5% 4.5%, 98% 30%, 100% 33%, 99% 100%, -3% 100%); position: absolute; inset: 0; clip-path: var(--cut); }
+.bd__frame { background: var(--white); inset: calc(-5 * var(--u)) calc(-5 * var(--u)) 0 0; filter: none; }
+.bd__board::before { content: ''; position: absolute; inset: calc(4 * var(--u)) calc(-16 * var(--u)) 0 0; background: var(--ink); clip-path: polygon(-3% 1.5%, 58% 0, 61% 2.2%, 97.5% 4.5%, 98% 30%, 100% 33%, 99% 100%, -3% 100%); }
+.bd__cork { --hatch: 0.55; background: linear-gradient(100deg, transparent 97.6%, #857aa0 0 98.1%, var(--ink) 0) , radial-gradient(circle at 30% 30%, #544a6b, #2c2540 78%); }
+.bd__cork::after { z-index: 0; }
+.bd__scraps { position: absolute; inset: 7% 3% 2% 0; width: 97%; height: 91%; }
+.bd__splat { right: -8%; bottom: -4%; width: 32%; }
+
+.bd__legend { position: absolute; left: calc(176 * var(--u)); right: 6%; top: 3.4%; display: flex; flex-wrap: wrap; gap: 0 1.1em; height: 1.4em; overflow: hidden; color: var(--paper); font: 700 var(--t-small) / 1.4 var(--font-text); }
+.bd__legend span { display: inline-flex; align-items: center; gap: 0.45em; white-space: nowrap; }
+.bd__key { width: 2em; border-top: calc(4 * var(--u)) solid #ff2b55; }
+.bd__key--object { border-top-style: dashed; }
+
+/* Карта листов: проценты внутри считаются от неё */
+.bd__map { position: absolute; inset: 8.5% 2.5% 3% 1.6%; }
+.bd__paper { position: absolute; display: grid; filter: drop-shadow(calc(3 * var(--u)) calc(4 * var(--u)) 0 rgb(8 9 13 / 0.35)); }
+.bd__paper .paper__in { padding: 0; }
+.bd__list { position: absolute; inset: 0; z-index: 3; }
+.bd__item { position: absolute; }
+.bd__sheet { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; height: 100%; padding: calc(20 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); overflow: hidden; text-align: left; color: var(--ink); color-scheme: light; }
+.bd__sheet > * { flex: none; }
+button.bd__sheet::before { content: ''; position: absolute; z-index: -1; inset: 0; background: transparent; transition: background-color var(--m-hover); }
+button.bd__sheet:hover::before { background: rgb(255 238 0 / 0.42); }
+.bd__sheet:focus-visible { outline-color: var(--pink); outline-offset: 0; }
+
+.bd__head { display: flex; align-items: center; gap: calc(12 * var(--u)); min-width: 0; }
+.bd__no { flex: none; padding: 0.02em 0.28em; rotate: -5deg; color: #c8102e; border: calc(3 * var(--u)) solid #c8102e; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--paper), inset 0 0 0 calc(3.5 * var(--u)) #c8102e; font: italic 900 calc(34 * var(--u) * var(--text-d)) / 1.2 var(--font-display); }
+.bd__file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 1.25rem / 1.25 var(--font-code); }
+.bd__at { flex: none; margin-left: calc(-12 * var(--u)); color: #a80c26; font: 700 1.25rem / 1.25 var(--font-code); }
+.bd__what { margin-top: calc(7 * var(--u)); font: 700 1.0625rem / 1.22 var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bd__sheet > .bd__code { flex: 1 1 0; display: flex; flex-flow: column wrap; align-content: flex-start; min-height: 0; margin-top: calc(7 * var(--u)); overflow: hidden; }
+.bd__line { flex: none; width: 100%; display: flex; gap: 0.7em; height: 1.5em; overflow: hidden; font: 400 0.8125rem / 1.5 var(--font-code); white-space: pre; }
+.bd__line i { flex: none; width: 1.7em; text-align: right; color: #6a6252; font-style: normal; }
+.bd__line i::before { content: attr(data-n); }
+.bd__line code { font: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bd__line.is-hot { background: rgb(255 0 80 / 0.18); box-shadow: inset calc(4 * var(--u)) 0 0 #c8102e; font-weight: 700; }
+.bt-kw { color: #6a1fb0; } .bt-str { color: #a80c26; } .bt-num, .bt-lit { color: #084a92; } .bt-com { color: #5c5344; font-style: italic; } .bt-fn { color: #0b5b45; }
+.bd__guess { padding-top: calc(5 * var(--u)); color: var(--muted-paper); font: italic 700 0.9375rem / 1.25 var(--font-text); }
+.bd__stamp { align-self: flex-start; margin: calc(6 * var(--u)) 0 calc(8 * var(--u)) calc(2 * var(--u)); max-width: 82%; --fs: calc(23 * var(--u) * min(var(--text), 1.2)); }
+
+.is-left .bd__stamp { align-self: flex-end; margin-right: calc(4 * var(--u)); }
+.is-left .bd__guess { text-align: right; }
+.bd__ficon { flex: none; font-size: calc(32 * var(--u)); color: #c8102e; }
+.bd__path { min-width: 0; font: 700 1.125rem / 1.25 var(--font-code); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bd__who { padding: calc(5 * var(--u)) 0; font-size: var(--t-small); line-height: 1.3; }
+
+/* Нити и кнопки */
+.bd__threads { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.bd__threads path { fill: none; }
+.bd__yarn { stroke: #e3123c; stroke-width: calc(4.5 * var(--u)); }
+.bd__shade { stroke: rgb(8 9 13 / 0.55); stroke-width: calc(5 * var(--u)); translate: 0.35px 0.6px; }
+.bd__thread--object .bd__yarn { stroke-dasharray: calc(14 * var(--u)) calc(8 * var(--u)); }
+.bd__thread--object .bd__shade { stroke: none; }
+.bd__thread { transition: opacity var(--m-hover); }
+.has-hot .bd__thread { opacity: 0.25; }
+.has-hot .bd__thread.is-hot { opacity: 1; }
+.bd__thread.is-hot .bd__yarn { stroke: #ff2b55; stroke-width: calc(6.5 * var(--u)); }
+.bd__pin { position: absolute; z-index: 5; width: calc(34 * var(--u)); translate: -44% -60%; pointer-events: none; }
+
+.bd__photo { position: absolute; z-index: 4; aspect-ratio: 0.86; }
+.bd__photo .portrait { width: 100%; height: 100%; aspect-ratio: auto; }
+.bd__photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; color: var(--ink); font: 700 calc(15 * var(--u) * min(var(--text), 1.2)) / 1.3 var(--font-text); }
+.bd__photo .bd__pin { left: 50%; top: 2%; }
+.bd__photo--codex .portrait img { translate: 0 -10%; }
+.bd__photo.is-idle .portrait { filter: brightness(0.72); }
+
+.bd__alarm { position: absolute; z-index: 5; display: grid; place-items: center; width: calc(40 * var(--u)); aspect-ratio: 1; translate: -50% -50%; rotate: 8deg; background: var(--yellow); color: var(--ink); border: calc(2 * var(--u)) solid var(--ink); box-shadow: calc(3 * var(--u)) calc(4 * var(--u)) 0 rgb(8 9 13 / 0.6); font: italic 900 calc(30 * var(--u)) / 1 var(--font-display); pointer-events: none; }
+.bd__note { position: absolute; z-index: 1; left: 3%; bottom: 0; width: 16.5%; padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)); rotate: 4deg; background: linear-gradient(175deg, #ffe100, #fff04a); color: var(--ink); border: calc(2 * var(--u)) solid var(--ink); box-shadow: calc(4 * var(--u)) calc(5 * var(--u)) 0 rgb(8 9 13 / 0.6); text-align: center; font: 700 calc(16 * var(--u) * min(var(--text), 1.25)) / 1.2 var(--font-text); }
+.bd__note b { display: block; font: italic 900 calc(46 * var(--u)) / 1.2 var(--font-display); }
+.bd__empty { position: absolute; z-index: 3; left: 12%; top: 8%; width: 74%; rotate: -2deg; font-size: var(--t-control); }
+.bd__empty .bd__pin { left: 50%; top: 0; }
+
+/* Название */
+.bd__title { display: grid; justify-items: end; position: absolute; right: calc(16 * var(--u)); top: calc(26 * var(--u)); }
+.bd__title .display--xl { --d: calc(90 * var(--u) * var(--text-d)); }
+.bd--xl .bd__title .display--xl { --d: calc(76 * var(--u) * var(--text-d)); }
+.bd__case { margin: calc(-14 * var(--u)) calc(30 * var(--u)) 0 0; rotate: -5deg; max-width: calc(480 * var(--u)); }
+
+/* Лента */
+.bd__tape { position: absolute; z-index: 6; inset: auto 0 0; min-height: var(--tape); display: flex; align-items: center; gap: var(--s4); padding: calc(4 * var(--u)) calc(26 * var(--u)) calc(4 * var(--u)) calc(64 * var(--u)); background: var(--yellow); color: var(--ink); border-block: calc(4 * var(--u)) solid var(--ink); box-shadow: 0 calc(-3 * var(--u)) 0 var(--white); }
+.bd__tapeend { position: absolute; left: 0; top: 0; bottom: 0; width: calc(52 * var(--u)); background: repeating-linear-gradient(108deg, var(--ink) 0 calc(11 * var(--u)), var(--pink) 0 calc(25 * var(--u))); clip-path: polygon(0 0, 100% 0, 48% 100%, 0 100%); }
+.bd__chev { flex: none; font-size: calc(44 * var(--u)); }
+.bd__busy { flex: 1; min-width: 0; display: flex; gap: var(--s5); }
+.bd__now { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s4); font: italic 700 min(1.25rem, calc(22 * var(--u))) / 1.15 var(--font-text); }
+.bd__now > span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; }
+.bd__now b { flex: none; white-space: nowrap; font: italic 900 calc(52 * var(--u) * var(--text-d) * 0.8) / 1.25 var(--font-display); text-transform: uppercase; }
+.bd__now .kw { transform: scaleY(1.25); }
+.bd__gauge { flex: none; display: flex; align-items: center; gap: var(--s3); font: 700 var(--t-body) / 1.3 var(--font-text); white-space: nowrap; }
+.bd__gauge .meter { width: calc(150 * var(--u)); }
+/* Тесно: число рядом говорит то же, что шкала */
+.bd--l .bd__gauge .meter, .bd--xl .bd__gauge .meter { display: none; }
+.bd__gauge b { font-variant-numeric: tabular-nums; }
+.bd__tape .btn { flex: none; margin-block: 0; }

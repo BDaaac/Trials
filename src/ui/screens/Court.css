@@ -1,0 +1,4 @@
+/* Брызги по нижним углам кадра: сцена переходит в плиту реплики, как на эталоне */
+.court__ink { position: absolute; z-index: 1; width: calc(330 * var(--u)); height: calc(330 * var(--u)); bottom: calc(-10 * var(--u)); }
+.court__ink--left { left: calc(-120 * var(--u)); }
+.court__ink--right { right: calc(-120 * var(--u)); }

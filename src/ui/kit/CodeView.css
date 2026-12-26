@@ -1,0 +1,29 @@
+.cv { position: relative; overflow: auto; min-height: 0; background: var(--ink); color: #eceaf2; font: 400 var(--t-code) / 1.65 var(--font-code); font-variant-ligatures: none; user-select: text; }
+.cv--lg { font-size: 1.375rem; }
+.cv table { border-collapse: collapse; min-width: 100%; }
+.cv td { padding: 0; vertical-align: top; white-space: pre; }
+.cv--wrap td.cv__code { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Номер рисуется из data-n: при копировании кода он не попадает в буфер. */
+.cv__n { width: 1%; padding-inline: 0.8em 0.7em !important; text-align: right; color: #8f93a6; user-select: none; }
+.cv__n::before { content: attr(data-n); }
+.cv__n + .cv__sign { border-left: 1px solid #4b4e5e; }
+.cv__sign { width: 1%; min-width: 2.2em; padding-inline: 0.6em !important; text-align: center; font-weight: 700; user-select: none; }
+.cv__code { padding-right: 1.5em !important; tab-size: 4; }
+.cv__row--hot { background: linear-gradient(90deg, rgb(255 0 127 / 0.52), rgb(255 0 127 / 0.2)); }
+.cv__row--hot .cv__n { color: var(--white); font-weight: 700; background: var(--pink-deep); }
+.cv__row--hot .cv__sign { color: var(--yellow); }
+.cv__row--add { background: #0b4a26; }
+.cv__row--add .cv__sign { color: var(--success); }
+.cv__row--del { background: #571526; }
+.cv__row--del .cv__sign { color: var(--error); }
+.cv__row--add .cv__n, .cv__row--del .cv__n { color: #d3d6e2; }
+.cv__hunk td { padding: 0.25em 0.9em; color: #a9d9ee; background: #10212e; font-size: 0.9em; }
+.cv__file td { padding: 0.35em 0.9em; color: var(--ink); background: var(--paper); font-weight: 700; }
+
+.t-kw { color: #ff7dba; }
+.cv__row--add .t-kw { color: #ff94c6; }
+.t-str { color: #ffe45e; }
+.t-num { color: #7be9ff; }
+.t-lit { color: #7be9ff; }
+.t-com { color: #a0a5b8; font-style: italic; }
+.t-fn { color: #9df0bd; }

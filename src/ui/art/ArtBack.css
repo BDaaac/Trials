@@ -1,0 +1,23 @@
+/* Рисунок на весь кадр: ширина с запасом закрывает кадр, точка интереса стоит в --ax, --ay и не уводит край внутрь. */
+.fit { --w: calc(max(100cqw, 100cqh * var(--ar)) * var(--zoom)); --h: calc(var(--w) / var(--ar)); position: absolute; max-width: none; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 100cqw * var(--ax) - var(--w) * var(--fx), 0px); top: clamp(100cqh - var(--h), 100cqh * var(--ay) - var(--h) * var(--fy), 0px); }
+
+.artback { position: absolute; inset: 0; z-index: -1; overflow: hidden; container-type: size; pointer-events: none; background: #08090d; }
+.artback > .fit { animation: art-in var(--m-camera) ease-out; }
+.artback::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 62%, rgb(8 6 16 / 0.6)); }
+@keyframes art-in { from { opacity: 0; } }
+/* Ожидание в зале: рисунок приходит, только если тишина затянулась */
+.artback--slow > .fit { animation-duration: 900ms; }
+.artback--hall { z-index: 1; background: none; animation: art-in 700ms 1400ms ease-out backwards; }
+.has-protocol .artback--hall { right: calc(var(--panel-w) - 50 * var(--u)); }
+[data-motion=reduced] :is(.artback, .artback > .fit) { animation: none; }
+
+/* Показ события: появление, медленный наезд к точке интереса, уход. Двигаются только opacity и transform. */
+.cut { position: absolute; inset: calc(-1 * var(--nav-h)) 0 0; z-index: 1; overflow: hidden; container-type: size; pointer-events: none; animation: cut-life var(--life) linear both; }
+.has-protocol .cut { right: calc(var(--panel-w) - 50 * var(--u)); }
+@keyframes cut-life { 0% { opacity: 0; } 15% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+.cut > .fit { transform-origin: calc(100% * var(--fx)) calc(100% * var(--fy)); animation: cut-push var(--life) linear both; will-change: transform; }
+@keyframes cut-push { from { transform: scale(1.01); } to { transform: scale(1.07); } }
+.cut::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(8 6 16 / 0.42), transparent 20% 60%, rgb(8 6 16 / 0.72)); }
+
+/* Рисунок на обложке папки вердикта */
+.artplate { position: relative; width: calc(330 * var(--u)); height: calc(196 * var(--u)); overflow: hidden; container-type: size; border: calc(4 * var(--u)) solid var(--raven); outline: calc(3 * var(--u)) solid var(--ink); }

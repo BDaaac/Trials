@@ -1,0 +1,9 @@
+.quota { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); font-size: var(--t-small); line-height: 1.3; }
+.quota li { display: flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.quota--none { color: var(--muted-paper); }
+.quota__bar { width: calc(110 * var(--u)); height: calc(13 * var(--u)); transform: skewX(var(--slant)); border: 2px solid var(--ink); background: #fffdf7; }
+.quota__bar i { display: block; height: 100%; background: var(--ink); }
+/* Почти исчерпан: розовый со штриховкой, отличается не только цветом */
+.quota__bar--hot i { background: repeating-linear-gradient(90deg, var(--pink) 0 calc(5 * var(--u)), var(--ink) 0 calc(7 * var(--u))); }
+.quota__text { font-weight: 700; }
+.quota__text small { font-size: 1em; font-weight: 400; }

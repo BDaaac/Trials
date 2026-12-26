@@ -1,0 +1,1 @@
+{"log":"COURT_STEP вызван page([1, 2, 3], 1, -1)\nCOURT_STEP вместо исключения получен результат: [1, 2]\n","ms":1820,"cases":[{"name":"court_probe.CourtF03Test.test_page_rejects_negative_size","status":"failed","message":"COURT F03: ожидалось ValueError, получено [1, 2]"}],"outcome":"ASSERTION_FAILED","detail":"COURT F03: ожидалось ValueError, получено [1, 2]"}

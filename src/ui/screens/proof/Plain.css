@@ -1,0 +1,13 @@
+/* Ошибка простыми словами: три строки, под ними действия. */
+.pl { display: grid; gap: calc(6 * var(--u)); }
+.pl > div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: calc(16 * var(--u)); align-items: baseline; }
+.pl dt { font-size: var(--t-small); line-height: 1.25; color: var(--muted-paper); }
+.pl dd { font: 700 var(--t-body) / 1.35 var(--font-text); overflow-wrap: anywhere; user-select: text; }
+.pl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--u)) calc(14 * var(--u)); }
+.pl-hint { font-size: var(--t-small); line-height: 1.4; overflow-wrap: anywhere; }
+.pl-hint code { padding: 0 0.3em; background: var(--ink); color: var(--paper); user-select: text; }
+.pl-re { display: grid; gap: calc(6 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-left: calc(8 * var(--u)) solid var(--ink); background: rgb(8 9 13 / 0.06); overflow-wrap: anywhere; }
+.pl-re ul { display: grid; gap: calc(8 * var(--u)); }
+.pl-re li { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(2 * var(--u)) calc(12 * var(--u)); }
+.pl-re li > b { flex: 1 0 100%; }
+.pl-re small { font-size: var(--t-small); }

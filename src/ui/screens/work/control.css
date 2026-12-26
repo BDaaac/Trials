@@ -1,0 +1,2 @@
+.nocase { display: grid; place-items: center; }
+.nocase__row { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }

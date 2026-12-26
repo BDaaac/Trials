@@ -1,0 +1,161 @@
+@import '@fontsource-variable/sofia-sans-extra-condensed/wght-italic.css';
+@import '@fontsource/pt-sans/400.css';
+@import '@fontsource/pt-sans/700.css';
+@import '@fontsource/pt-sans/400-italic.css';
+@import '@fontsource/pt-sans/700-italic.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import './texture.css';
+
+:root {
+  /* Цвета из design/tokens.json */
+  --ink: #08090d;
+  --paper: #f5f0e6;
+  --case-blue: #128fc9;
+  --reina: #ff007f;
+  --akira: #00d9f5;
+  --iris: #ffdb00;
+  --raven: #caa257;
+  --success: #88e4ae;
+  --error: #fe829a;
+
+  /* Производные. *-deep годятся для текста на бумаге (контраст от 4,5:1) */
+  --white: #fff;
+  --pink: #e6006f;
+  --pink-deep: #b30057;
+  --yellow: #ffee00;
+  --sky: #3a2a86;
+  --sky-deep: #5b46c4;
+  --night: #1e1040;
+  /* Брызги и мазки прямо на фоне: тушь на нём не видна */
+  --spatter: #3f2e92;
+  --paper-2: #e9ddc6;
+  --paper-3: #cdb893;
+  --ink-2: #14161e;
+  --ink-3: #2a2d38;
+  --muted-paper: #5c5344;
+  --muted-ink: #b4b8c6;
+  --green-deep: #0b6b34;
+  --blue-deep: #1238b8;
+  --error-deep: #b3002d;
+
+  /* --u: один пиксель эталона 1672×941. Окно меньше или больше, композиция та же. */
+  --u: clamp(0.8px, min(100vw / 1672, 100vh / 941), 1.75px);
+  /* --text ставит оболочка из настроек: 1, 1.25, 1.5 */
+  --text: 1;
+  /* Крупные заголовки растут слабее основного текста, иначе не влезают в кадр. */
+  --text-d: min(var(--text), 1.15);
+
+  --s1: calc(4 * var(--u));
+  --s2: calc(8 * var(--u));
+  --s3: calc(12 * var(--u));
+  --s4: calc(16 * var(--u));
+  --s5: calc(24 * var(--u));
+  --s6: calc(32 * var(--u));
+  --s7: calc(48 * var(--u));
+  --s8: calc(64 * var(--u));
+
+  --line: max(2px, calc(2.5 * var(--u)));
+  --nav-h: calc(72 * var(--u) * min(var(--text), 1.2));
+  --tap: max(44px, calc(48 * var(--u)));
+
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'PT Sans', sans-serif;
+  --font-text: 'PT Sans', 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, monospace;
+
+  /* Размеры текста: rem уже учитывает окно и масштаб */
+  --t-body: 1.125rem;
+  --t-small: 1rem;
+  --t-control: 1.25rem;
+  --t-section: 2rem;
+  --t-dialogue: 2.125rem;
+  --t-code: 1rem;
+
+  --slant: -16deg;
+
+  --m-hover: 100ms;
+  --m-nav: 220ms;
+  --m-camera: 480ms;
+  --m-objection: 720ms;
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+  color-scheme: dark;
+  font-size: calc(16 * var(--u) * var(--text));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 var(--t-body) / 1.4 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.kw { letter-spacing: 0.02em; }
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; border: 0; }
+fieldset { min-width: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+img, svg { display: block; }
+code, pre, .code { font-family: var(--font-code); font-size: var(--t-code); font-variant-ligatures: none; }
+.sel, code, pre { user-select: text; }
+
+/* Фокус виден на любом фоне: белое кольцо внутри чёрного. */
+:focus-visible {
+  outline: max(3px, calc(3 * var(--u))) solid var(--white);
+  outline-offset: calc(3 * var(--u));
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink), 0 0 0 calc(9 * var(--u)) var(--ink);
+}
+main:focus-visible, [data-quiet-focus]:focus-visible { outline: none; box-shadow: none; }
+
+::-webkit-scrollbar { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+::-webkit-scrollbar-track { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+::-webkit-scrollbar-thumb { background: var(--pink); border: calc(3 * var(--u)) solid var(--ink); }
+
+::selection { background: var(--pink); color: var(--white); }
+
+.vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Кинетический набор для мелких подписей внутри компонентов. Крупные заголовки делает Display. */
+.kin {
+  font: italic 900 var(--t-control) / 1.1 var(--font-display);
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kin--as-is { text-transform: none; }
+
+/* Входы экранов: предмет выезжает из полутьмы под уходящей шторкой, короткий путь без рывка */
+@keyframes in-left { from { translate: -12vw 0; opacity: 0; } }
+@keyframes in-right { from { translate: 12vw 0; rotate: 1deg; opacity: 0; } }
+@keyframes in-up { from { translate: 0 14vh; opacity: 0; } }
+@keyframes in-drop { from { translate: 0 -16vh; rotate: -2deg; opacity: 0; } }
+@keyframes in-pop { from { scale: 0; } 60% { scale: 1.14; } }
+@keyframes in-row { from { translate: calc(90 * var(--u)) 0; opacity: 0; } }
+
+/* Снижение движения: оболочка ставит data-motion на корень. */
+[data-motion='reduced'] *, [data-motion='reduced'] *::before, [data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Высокая контрастность Windows убирает тени и фоны: фокус и выбор рисуем контуром и системным цветом. */
+@media (forced-colors: active) {
+  :focus-visible, label:has(:focus-visible) { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+  main:focus-visible, [data-quiet-focus]:focus-visible { outline: none !important; }
+  [aria-pressed='true'], .bar__tab[aria-current], [role='tab'][aria-selected='true'], label:has(input[type='radio']:checked) {
+    forced-color-adjust: none; background: Highlight !important; color: HighlightText !important;
+  }
+}

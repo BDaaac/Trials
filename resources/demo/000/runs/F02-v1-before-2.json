@@ -1,0 +1,1 @@
+{"log":"","ms":4339,"cases":[{"name":"court_probe.CourtF02.test_price_floor","status":"failed","message":"-100 not greater than or equal to 50 : COURT F02: ожидалось не меньше 50 рублей, получено -100 рублей"}],"outcome":"ASSERTION_FAILED","detail":"-100 not greater than or equal to 50 : COURT F02: ожидалось не меньше 50 рублей, получено -100 рублей"}

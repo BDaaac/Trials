@@ -1,0 +1,25 @@
+{
+ "baseSha": "139ba90a5819d07dca15cf82d50e40a0dd09f221",
+ "digest": "d54a350373240feced107253043c11194e95162bb654becb662db9df9ef03909",
+ "files": [
+  "README.md",
+  "kassa/__init__.py",
+  "kassa/codes.py",
+  "kassa/desk.py",
+  "kassa/hall.py",
+  "kassa/prices.py",
+  "kassa/printer.py",
+  "test_kassa.py"
+ ],
+ "excluded": [],
+ "inScope": [
+  "README.md",
+  "kassa/__init__.py",
+  "kassa/codes.py",
+  "kassa/desk.py",
+  "kassa/hall.py",
+  "kassa/prices.py",
+  "kassa/printer.py",
+  "test_kassa.py"
+ ]
+}

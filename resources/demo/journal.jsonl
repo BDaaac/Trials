@@ -1,0 +1,18 @@
+{"caseId": "001", "seq": 1, "tMs": 0, "actor": "court", "type": "CASE_OPENED", "data": {"project": "DaoTranslate", "branch": "main", "fixture": "before"}, "demo": true}
+{"caseId": "001", "seq": 2, "tMs": 2300, "actor": "claude", "type": "CLAIM", "data": {"id": "F01", "evidence": "03", "text": "После тайм-аута создаётся новый ключ."}, "demo": true}
+{"caseId": "001", "seq": 3, "tMs": 4600, "actor": "codex", "type": "OBJECTION", "data": {"claim": "F01", "text": "А если сервер уже принял запрос?"}, "demo": true}
+{"caseId": "001", "seq": 4, "tMs": 6900, "actor": "agy", "type": "TEST_STARTED", "data": {"test": "after", "evidence": "03"}, "demo": true}
+{"caseId": "001", "seq": 5, "tMs": 9200, "actor": "runner", "type": "REQUEST", "data": {"key": "A17"}, "demo": true}
+{"caseId": "001", "seq": 6, "tMs": 11500, "actor": "runner", "type": "ACCEPTED", "data": {"key": "A17", "operations": 1}, "demo": true}
+{"caseId": "001", "seq": 7, "tMs": 13800, "actor": "runner", "type": "TIMEOUT", "data": {"key": "A17"}, "demo": true}
+{"caseId": "001", "seq": 8, "tMs": 16100, "actor": "runner", "type": "REQUEST", "data": {"key": "B29"}, "demo": true}
+{"caseId": "001", "seq": 9, "tMs": 18400, "actor": "runner", "type": "ACCEPTED", "data": {"key": "B29", "operations": 2}, "demo": true}
+{"caseId": "001", "seq": 10, "tMs": 20700, "actor": "runner", "type": "TEST_FINISHED", "data": {"passed": 17, "total": 18, "expected": 1, "actual": 2}, "demo": true}
+{"caseId": "001", "seq": 11, "tMs": 23000, "actor": "court", "type": "VERDICT", "data": {"claim": "F01", "status": "CONFIRMED", "scope": "fixture"}, "demo": true}
+{"caseId": "001", "seq": 12, "tMs": 25300, "actor": "court", "type": "VERDICT", "data": {"claim": "F02", "title": "Потеря задачи", "status": "REFUTED", "scope": "fixture", "evidence": "ACCEPTED"}, "demo": true}
+{"caseId": "001", "seq": 13, "tMs": 27600, "actor": "court", "type": "VERDICT", "data": {"claim": "F03", "title": "Расход квоты", "status": "INSUFFICIENT_EVIDENCE"}, "demo": true}
+{"caseId": "001", "seq": 14, "tMs": 29900, "actor": "codex", "type": "PATCH_CREATED", "data": {"file": "fix.patch"}, "demo": true}
+{"caseId": "001", "seq": 15, "tMs": 32200, "actor": "claude", "type": "PATCH_REVIEWED", "data": {"text": "Сервер должен поддерживать дедупликацию."}, "demo": true}
+{"caseId": "001", "seq": 16, "tMs": 34500, "actor": "runner", "type": "TEST_FINISHED", "data": {"passed": 18, "total": 18, "expected": 1, "actual": 1}, "demo": true}
+{"caseId": "001", "seq": 17, "tMs": 36800, "actor": "court", "type": "PATCH_VERIFIED", "data": {"claim": "F01", "scope": "fixture"}, "demo": true}
+{"caseId": "001", "seq": 18, "tMs": 39100, "actor": "court", "type": "CASE_COMPLETED", "data": {"applied": false}, "demo": true}

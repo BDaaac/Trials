@@ -1,0 +1,62 @@
+/* Пульт: чёрная полоса во всю ширину, над ней шкала дела вместо белой линии эталона */
+.deck { position: relative; z-index: 4; background: url('../style/tx/hatch-light.svg') 0 0 / calc(180 * var(--u)) var(--ink); background-blend-mode: soft-light; color: var(--white); }
+.deck__row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)) calc(14 * var(--u)); padding: calc(3 * var(--u)) calc(30 * var(--u)) calc(9 * var(--u)) calc(38 * var(--u)); }
+
+/* Шкала */
+.track { --pad: calc(40 * var(--u)); position: relative; height: calc(30 * var(--u)); margin-top: calc(-8 * var(--u)); }
+.track__rail { position: absolute; left: 0; right: 0; top: calc(8 * var(--u)); height: calc(7 * var(--u)); background: linear-gradient(90deg, var(--pink) calc(var(--pad) + (100% - 2 * var(--pad)) * var(--at)), var(--white) 0); box-shadow: 0 0 0 calc(2 * var(--u)) var(--ink); }
+.track__marks { position: absolute; inset: 0 var(--pad); }
+.track__mark { --c: var(--white); position: absolute; left: calc(100% * var(--x)); top: calc(11.5 * var(--u)); width: calc(25 * var(--u)); height: calc(25 * var(--u)); translate: -50% -50%; display: grid; place-items: center; color: var(--ink); isolation: isolate; font-size: calc(16 * var(--u)); }
+.track__mark::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--c); border: calc(2.5 * var(--u)) solid var(--ink); }
+/* Форма своя у каждого вида: обвинение флаг, возражение ромб, опыт круг, вердикт восьмиугольник */
+.track__mark--claim { --c: #ff5cae; }
+.track__mark--claim::before { transform: skewX(var(--slant)); }
+.track__mark--objection { --c: var(--akira); }
+.track__mark--objection::before { rotate: 45deg; scale: 0.86; }
+.track__mark--test { --c: var(--yellow); }
+.track__mark--test::before { border-radius: 50%; }
+.track__mark--verdict { --c: var(--paper); }
+.track__mark--verdict::before { border-radius: 32%; corner-shape: bevel; }
+.track input { position: absolute; left: calc(var(--pad) - 14 * var(--u)); bottom: calc(-2 * var(--u)); width: calc(100% - 2 * var(--pad) + 28 * var(--u)); height: max(44px, calc(44 * var(--u))); margin: 0; appearance: none; background: none; cursor: pointer; }
+.track input:disabled { cursor: default; }
+.track input::-webkit-slider-thumb { appearance: none; width: calc(28 * var(--u)); height: calc(34 * var(--u)); background: linear-gradient(90deg, transparent 34%, var(--white) 0 66%, transparent 0) center / 100% 44% no-repeat var(--pink); border: calc(3 * var(--u)) solid var(--white); outline: calc(3 * var(--u)) solid var(--ink); transform: skewX(var(--slant)); }
+.track input:hover::-webkit-slider-thumb { background-color: var(--yellow); background-image: linear-gradient(90deg, transparent 34%, var(--ink) 0 66%, transparent 0); }
+.track input:focus-visible { outline: none; box-shadow: none; }
+.track input:focus-visible::-webkit-slider-thumb { background-color: var(--yellow); border-color: var(--ink); outline: calc(4 * var(--u)) solid var(--white); }
+
+.deck__play { min-width: calc(286 * var(--u) * min(var(--text), 1.35)); justify-content: flex-start; padding-left: calc(16 * var(--u)); }
+/* Розовая ячейка со значком, как на эталоне */
+.deck .deck__play::after { background: linear-gradient(90deg, var(--pink) calc(66 * var(--u) * min(var(--text), 1.35)), var(--bg) 0); }
+.deck__play .btn__icon { width: calc(46 * var(--u) * min(var(--text), 1.35)); justify-items: center; }
+.deck__play .btn__label { flex: 1; }
+.deck .btn { margin-block: calc(3 * var(--u)); }
+.deck .btn::before { display: none; }
+
+.deck__steps { display: flex; }
+.deck__steps .ibtn[aria-disabled] { color: #6d7080; cursor: not-allowed; scale: 1; }
+
+.deck__rates { position: relative; isolation: isolate; display: flex; }
+.deck__rates::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(var(--slant)); box-shadow: 0 0 0 var(--line) var(--white); }
+.deck__rates button { position: relative; isolation: isolate; min-width: 44px; width: calc(52 * var(--u) * min(var(--text), 1.35)); height: max(44px, calc(44 * var(--u))); font: 700 1.25rem / 1 var(--font-text); }
+.deck__rates button::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(var(--slant)); }
+.deck__rates button:hover::before { background: var(--pink-deep); }
+.deck__rates [aria-pressed='true'] { color: var(--ink); }
+.deck__rates [aria-pressed='true']::before, .deck__rates [aria-pressed='true']:hover::before { background: var(--white); }
+.deck__rates button:focus-visible { outline: none; box-shadow: none; z-index: 1; }
+.deck__rates button:focus-visible::before { outline: calc(3 * var(--u)) solid var(--yellow); outline-offset: calc(3 * var(--u)); }
+
+.deck__live { display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; padding: 0 calc(10 * var(--u)); font: italic 900 1.4rem / 1.2 var(--font-display); text-transform: uppercase; white-space: nowrap; }
+.deck__live .kw { transform: scaleY(1.2); }
+.deck__live--on { color: #46e36a; }
+.deck__live--rec i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border: calc(3 * var(--u)) solid currentColor; }
+.deck__missed { margin-left: 0.45em; padding: 0 0.35em; background: var(--ink); color: var(--yellow); font: 700 1em / 1.25 var(--font-text); }
+
+.deck__now { position: relative; isolation: isolate; flex: 1 1 calc(260 * var(--u)); min-width: 0; color: var(--ink); }
+.deck__now > span { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 0.5em; max-width: 100%; min-height: max(44px, calc(46 * var(--u))); padding: 0 calc(32 * var(--u)); font: italic 700 1.4rem / 1.2 var(--font-text); }
+.deck__now > span::before { content: ''; position: absolute; z-index: -1; inset: 0; transform: skewX(-28deg); background: var(--yellow); }
+.deck__now b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.12; }
+.deck__now svg { flex: none; }
+
+.deck__time { display: grid; justify-items: end; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.deck__time b { font-size: 1.125rem; }
+.deck__time i { font-style: normal; font-size: 1rem; color: var(--muted-ink); }
