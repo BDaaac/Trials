@@ -30,7 +30,7 @@ export function lookFor(cue: Cue): Look {
   const own = cue.speaker && cue.speaker in TINT ? TINT[cue.speaker as ProviderId] : NIGHT;
   switch (cue.shot) {
     case 'speaker': return { blur: 1, dim: 0.42, duo: 0.2, tint: NIGHT, deep: 0, close: 1 };
-    case 'duel': return { blur: 0.8, dim: 0.35, duo: 0.55, tint: own, deep: 0.3, close: 0 };
+    case 'duel': return { blur: 1, dim: 0.56, duo: 0.3, tint: NIGHT, deep: 0.3, close: 0 };
     case 'objection': return { blur: 0.5, dim: 0, duo: 0.12, tint: own, deep: 0, close: 1 };
     case 'judge': case 'gavel': return { blur: 0.8, dim: 0.5, duo: 0.24, tint: [0.62, 0.24, 0.62], deep: 0, close: 1 };
     case 'title': return { blur: 0.25, dim: 0.2, duo: 0.2, tint: NIGHT, deep: 3, close: 0 };

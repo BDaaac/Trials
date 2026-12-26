@@ -78,7 +78,7 @@ const write = (dir: string, all: Record<string, string>) => {
 const sandbox = new Sandbox(join(tmp, 'docker'), `re-${process.pid}`);
 let n = 0;
 /** Закрытое дело с одной подтверждённой ошибкой, как его оставляет суд. */
-function closed(project: Record<string, string>, file: string, probe: string, box: Sandbox = sandbox) {
+function closed(project: Record<string, string>, file: string, probe: string, box: Sandbox = sandbox, allowDeps = false) {
   const repo = join(tmp, `repo${++n}`), root = join(tmp, `root${n}`), dir = join(root, 'cases/002');
   write(repo, project);
   git(repo, 'init', '-q', '-b', 'main');
@@ -87,7 +87,7 @@ function closed(project: Record<string, string>, file: string, probe: string, bo
   mkdirSync(dir, { recursive: true });
   const snap = createSnapshot({ repo, ref: 'main', dest: join(dir, 'snapshot') });
   const request = {
-    repo, ref: 'main', scope: { kind: 'project' }, includeDirty: false, privatePaths: [], providers: ['claude'], mode: 'fast', maxClaims: 1, allowDeps: false, onUnavailable: 'ask',
+    repo, ref: 'main', scope: { kind: 'project' }, includeDirty: false, privatePaths: [], providers: ['claude'], mode: 'fast', maxClaims: 1, allowDeps, onUnavailable: 'ask',
   };
   const line = (seq: number, actor: string, type: string, data: object) => JSON.stringify({ caseId: '002', seq, tMs: seq, actor, type, data });
   write(dir, {
@@ -206,6 +206,31 @@ test('half', () => { console.log('COURT_STEP делю 4'); assert.equal(half(4),
     writeFileSync(join(c.repo, f), src.replace('half', 'middle'));
     assert.equal((await c.check()).outcome, 'stale', f);
   }
+});
+
+test('Docker, TSX: без компилятора проекта ответа нет, с ним падение, исправление и поломка различаются', { skip, timeout: 600_000 }, async () => {
+  const file = 'src/Tag.tsx';
+  const code = `import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+test('half', async () => {
+  let html = 'не собрался';
+  try { html = renderToStaticMarkup(createElement((await import('./src/Tag.tsx')).Tag, { x: 4 })); } catch {}
+  console.log('COURT_STEP', html);
+  assert.notEqual(html, '<b>3</b>', 'COURT F01: половина');
+});
+`;
+  const tsx = 'export const Tag = ({ x }: { x: number }) => <b>{x - 1}</b>;\n';
+  const project = { 'package.json': JSON.stringify({ dependencies: { react: '19.2.0', 'react-dom': '19.2.0' }, devDependencies: { typescript: '5.9.3' } }), [file]: tsx };
+  assert.deepEqual(await closed(project, file, code).check(), { claim: 'F01', outcome: 'unknown', reason: 'Зависимости проекта не устанавливались: это запрещено в настройках дела.' });
+  const c = closed(project, file, code, sandbox, true);
+  assert.equal((await c.check()).outcome, 'still');
+  writeFileSync(join(c.repo, file), tsx.replace('x - 1', 'x / 2'));
+  const fixed = await c.check();
+  assert.equal(fixed.outcome, 'fixed', fixed.reason);
+  writeFileSync(join(c.repo, file), tsx.replace('</b>', ''));
+  assert.deepEqual(await c.check(), { claim: 'F01', outcome: 'stale', reason: `Файл ${file} не собирается.` });
 });
 
 test('Docker: открыта другая ветка — её правки не выдаются за проверенные', { skip }, async () => {

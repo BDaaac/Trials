@@ -3,7 +3,7 @@
 python tools/art/collect.py <папка художников>   забрать новое из cast, scenes, extra и пересобрать список
 python tools/art/collect.py                      только пересобрать список по папке assets
 
-Из meta.json рядом с рисунками берутся eyes, face, focus (доли листа или пиксели) и looksRight.
+Из meta.json рядом с рисунками берутся eyes, face, focus (доли листа или пиксели), looksRight и head (доли листа).
 """
 import json
 import re
@@ -24,16 +24,22 @@ RULES = [
     (r"raven(-gavel|-verdict|-speak|-wait|-tilt|-wings)?", "judge", "cast", (0.98, 1.02), 1254),
     (r"hall-back(-\d+)?", "hall", "bg", (1.48, 1.52), 2496),
     (r"(title-bg|verdict-bg|evidence-desk|panel-server)", "screen", "bg", (1.4, 1.9), 2496),
-    (rf"inv-({WHO})(-[b-h])?", "wait", "scene", (1.6, 1.95), 1920),
+    (rf"(inv|lull)-({WHO})(-[b-m])?", "wait", "scene", (1.6, 3.2), 3400),
     (rf"claim-({WHO})(-[b-h])?", "claim", "scene", (1.6, 1.95), 1920),
     (r"clash-(claude-codex|claude-agy|codex-agy)(-[b-h])?", "objection", "scene", (1.6, 1.95), 1920),
     (rf"concede-({WHO})(-[b-h])?", "concession", "scene", (1.6, 1.95), 1920),
     (r"lab-\d(-[b-h])?", "test", "scene", (1.6, 1.95), 1920),
     (r"verdict-(confirmed|refuted|insufficient|contested|blocked)(-[b-h])?", "verdict", "scene", (1.6, 1.95), 1920),
+    (rf"verdict-fixed-({WHO})(-[b-h])?", "patch", "scene", (1.6, 1.95), 1920),
     (r"raven-gavel-close", "verdict", "scene", (1.6, 1.95), 1920),
     (r"patch-verified(-[b-h])?", "patch", "scene", (1.6, 1.95), 1920),
     (r"closed(-[b-h])?", "closed", "scene", (1.6, 1.95), 1920),
-    (r"recess(-[b-h])?", "pause", "scene", (1.6, 1.95), 1920),
+    (r"open-(trio|claude-codex|claude-agy|codex-agy)(-[b-h])?", "open", "scene", (1.6, 1.95), 1920),
+    (rf"maintain-({WHO})(-[b-h])?", "maintain", "scene", (1.6, 1.95), 1920),
+    (rf"agree-({WHO})(-[b-h])?", "support", "scene", (1.6, 1.95), 1920),
+    (r"probe-(failed|passed)(-[b-h])?", "result", "scene", (1.6, 1.95), 1920),
+    (r"misquote(-[b-h])?", "dropped", "scene", (1.6, 1.95), 1920),
+    (r"recess(-trio)?(-[b-h])?", "pause", "scene", (1.6, 1.95), 1920),
     (rf"lost-seat(-({WHO}))?(-[b-h])?", "lost", "scene", (1.6, 1.95), 1920),
     (r"archive-\d+", "archive", "scene", (1.6, 1.95), 1920),
     (r"raven-throne(-[b-h])?", "empty", "scene", (1.6, 1.95), 1920),
@@ -143,6 +149,8 @@ def entry(home, name, info, w, h):
             out["right"] = bool(info["looksRight"])
     elif home == "scene":
         out["focus"] = next((p for k in ("focus", "point", "interest", "poi") if (p := point(info.get(k), w, h))), eyes) or [0.5, 0.5 if name.startswith("eyes") else 0.4]
+        if "head" in info:
+            out["head"] = info["head"]
     return out
 
 
@@ -170,7 +178,8 @@ out.write_text(
     "export interface Art {\n  w: number;\n  h: number;\n  /** К какому событию относится рисунок. */\n  on: string;\n"
     "  /** Середина между глазами, доли листа. */\n  eyes?: readonly [number, number];\n  /** Центр головы и во сколько раз лист шире неё. */\n  face?: readonly [number, number, number];\n"
     "  /** Голова повёрнута вправо. Не указано — как у героя обычно: Ирис вправо, остальные влево. */\n  right?: boolean;\n"
-    "  /** Точка интереса сцены: к ней идёт наезд, её не срезает кадр. */\n  focus?: readonly [number, number];\n}\n\n"
+    "  /** Точка интереса сцены: к ней идёт наезд, её не срезает кадр. */\n  focus?: readonly [number, number];\n"
+    "  /** Картина ожидания (лист широкий, его делает widen.py): макушка и подбородок по высоте и место лица по ширине кадра. Нет у крупных планов глаз. */\n  head?: readonly [number, number, number];\n}\n\n"
     "export const ART: Readonly<Record<string, Art>> = {\n" + "\n".join(rows) + "\n};\n", "utf8", newline="\n")
 print("в списке:", len(rows))
 for p in problems:

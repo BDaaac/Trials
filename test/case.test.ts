@@ -1,6 +1,7 @@
 // Ход дела целиком на подставных участниках: квота не тратится, CLI не запускаются.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -143,6 +144,39 @@ function open(script: Script, o: { req?: CaseRequest; docker?: boolean } = {}) {
   return { dir, calls, runs, boot, req };
 }
 const types = (j: Journal) => j.events.map((e) => e.type);
+
+test('Компонент без компилятора у проекта: честный отказ с причиной, а подсказка о раскладке попадает в вопрос', async () => {
+  const r = repo();
+  const put = (f: string, s: string) => { mkdirSync(join(r, f, '..'), { recursive: true }); writeFileSync(join(r, f), s); };
+  put('package.json', '{"dependencies":{"react":"19"}}');
+  put('Panel.tsx', 'export const Panel = () => <b>1</b>;\n');
+  put('src/app/x.py', 'x = 1\n');
+  execFileSync('git', ['add', '.'], { cwd: r });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'y'], { cwd: r });
+  const asked: string[] = [];
+  const c = open((step, p, s, n) => {
+    if (step.startsWith('repro')) asked.push(s.prompt);
+    return step === 'investigate' ? { findings: p === 'claude' ? [finding(), finding({ title: 'Панель врёт', file: 'Panel.tsx', line: 1, quote: '<b>1</b>', trigger: 'Открыта панель', expected: 'Два', observed: 'Рисует один', consequence: 'Неверное число', severity: 'low' })] : [] }
+      : step === 'cross' || step === 'rebuttal' ? { replies: [], answers: [] } : HAPPY(step, p, s, n);
+  }, { req: request(r) });
+  const { journal, run } = c.boot();
+  assert.equal(await run.run(), 'done');
+  const [f1, f2] = buildView(journal.events).claims;
+  assert.deepEqual([f1!.status, f2!.status], ['CONFIRMED', 'BLOCKED']);
+  assert.match(String(journal.events.find((e) => e.key === 'verdict:F02')!.data.reasons), /нечем собрать/);
+  assert.equal(asked.length, 1);
+  assert.match(asked[0]!, /Кроме корня в sys\.path уже есть src/);
+  assert.ok(!asked[0]!.includes('Panel.tsx'), 'о невозможном опыте не спрашиваем');
+  journal.close();
+
+  // На вопрос без подсказки ответила прежняя версия: продолжение дела за него второй раз не платит.
+  const old = asked[0]!.replace(/ Кроме корня в sys\.path[^\n]*/, '');
+  writeFileSync(join(c.dir, 'attempts/repro-agy/question'), createHash('sha256').update(old).digest('hex').slice(0, 16));
+  const again = c.boot();
+  assert.equal(await again.run.run(), 'done');
+  assert.equal(asked.length, 1);
+  again.journal.close();
+});
 
 test('Полное дело: ошибка подтверждена опытом, ложное обвинение снято, патч проверен', async () => {
   const c = open(HAPPY);
@@ -434,7 +468,7 @@ test('Один ищет: двое проверяют, роли не совпад
 
   const early = buildView(journal.events.slice(0, journal.events.findIndex((e) => e.type === 'ATTEMPT_STARTED') + 1));
   assert.equal(early.providers.claude.state, 'working');
-  for (const p of ['codex', 'agy'] as const) assert.deepEqual(doingOf(early.providers[p], early, 'running'), { tone: 'wait', word: 'ждёт', text: 'ждёт обвинений' });
+  for (const p of ['codex', 'agy'] as const) assert.deepEqual(doingOf(early.providers[p], early, 'running', 0), { tone: 'wait', word: 'ждёт', text: 'ждёт обвинений' });
 
   const before = [c.calls.length, journal.events.length, c.runs.length];
   journal.close();
@@ -535,10 +569,10 @@ test('Один ищет и ничего не нашёл: проверяющим 
   assert.equal(await run.run(), 'done');
   assert.deepEqual(c.calls, ['investigate:claude']);
   const v = buildView(journal.events);
-  assert.equal(doingOf(v.providers.codex, v, 'done').text, 'проверять было нечего');
+  assert.equal(doingOf(v.providers.codex, v, 'done', 0).text, 'проверять было нечего');
   const md = reportMarkdown(v, { id: 'x', project: 'п', branch: 'main', demo: false, startedAt: null, durationMs: 0, status: 'done', counts: { confirmed: 0, refuted: 0, open: 0 } });
-  assert.match(md, /Акира \(Codex\): проверять было нечего/);
-  assert.match(md, /Рейна \(Claude Code\): работа сдана/);
+  assert.match(md, /Акира \(Codex, модель по умолчанию\): проверять было нечего/);
+  assert.match(md, /Рейна \(Claude Code, модель по умолчанию\): работа сдана/);
   journal.close();
 });
 

@@ -3,27 +3,32 @@
 .bd--l { --bw: 58%; }
 .bd--xl { --bw: 70%; }
 
-/* Герои */
-.bd__cast, .bd__names { position: absolute; inset: 0 0 var(--tape) calc(var(--bw) - 9%); }
+/* Герои. --g: рост группы. В узком высоком окне она становится меньше, а не наезжает друг на друга; снизу всегда стоит на ленте. */
+.bd__cast, .bd__names { --g: min(100%, 47vw); position: absolute; inset: 0 0 var(--tape) calc(var(--bw) - 9%); }
 .bd__cast { animation: in-right var(--m-camera) var(--ease-snap) backwards; }
 .bd__names { animation: in-right var(--m-camera) var(--ease-snap) 90ms backwards; }
 .bd__hero { position: absolute; }
 .bd__names { pointer-events: none; }
-.bd__hero--claude { left: -8%; top: 4%; height: 116%; }
-.bd__hero--codex { left: 21%; top: -1%; height: 104%; }
-.bd__hero--agy { right: -4%; top: 29%; height: 124%; }
+.bd__hero--claude { left: -8%; top: calc(100% - var(--g) * 0.96); height: calc(var(--g) * 1.16); }
+.bd__hero--codex { left: 21%; top: calc(100% - var(--g) * 1.01); height: calc(var(--g) * 1.04); }
+.bd__hero--agy { right: -4%; top: calc(100% - var(--g) * 0.71); height: calc(var(--g) * 1.24); }
 .bd__hero.is-off { filter: grayscale(1) contrast(0.8) brightness(0.7); }
 .bd__name { position: absolute; }
-.bd__name--claude { left: 15.5%; top: 63%; }
-.bd__name--codex { left: 36%; top: 53%; }
-.bd__name--agy { right: 1%; top: 83%; }
+.bd__name--claude { left: 15.5%; top: calc(100% - var(--g) * 0.37); }
+.bd__name--codex { left: 34%; top: calc(100% - var(--g) * 0.46); }
+.bd__name--agy { right: 1%; top: calc(100% - var(--g) * 0.17); }
 .bd--l .bd__hero--claude { left: -7%; }
 .bd--l .bd__name--claude { left: 18%; }
-.bd--xl .bd__hero--claude { left: -8%; top: 10%; height: 96%; }
-.bd--xl .bd__hero--codex { left: 30%; top: 4%; height: 100%; }
-.bd--xl .bd__hero--agy { right: -9%; top: 32%; height: 108%; }
-.bd--xl .bd__name--claude { left: 27%; top: 50%; }
-.bd--xl .bd__name--codex { left: 56%; top: 46%; }
+.bd--xl .bd__hero--claude { left: -8%; top: calc(100% - var(--g) * 0.9); height: calc(var(--g) * 0.96); }
+.bd--xl .bd__hero--codex { left: 30%; top: calc(100% - var(--g) * 0.96); height: calc(var(--g) * 1.0); }
+.bd--xl .bd__hero--agy { right: -9%; top: calc(100% - var(--g) * 0.68); height: calc(var(--g) * 1.08); }
+.bd--xl .bd__name--claude { left: 27%; top: calc(100% - var(--g) * 0.5); }
+.bd--xl .bd__name--codex { left: 56%; top: calc(100% - var(--g) * 0.54); }
+/* Вдвоём: один слева, другой справа */
+.bd--cast2 .bd__hero--codex:nth-child(2) { left: auto; right: -6%; top: calc(100% - var(--g) * 0.84); height: calc(var(--g) * 1.12); }
+.bd--cast2 .bd__hero--codex:first-child { left: -4%; top: calc(100% - var(--g) * 0.96); height: calc(var(--g) * 1.12); }
+.bd--cast2 .bd__name--codex:first-child { left: 15.5%; top: calc(100% - var(--g) * 0.37); }
+.bd--cast2 .bd__name--codex:nth-child(2) { left: auto; right: 2%; top: calc(100% - var(--g) * 0.2); }
 
 /* Доска: тёмный войлок в белой кромке, правый верхний угол срезан ступенью */
 .bd__board { position: absolute; left: 0; top: calc(26 * var(--u)); bottom: calc(var(--tape) - 14 * var(--u)); width: var(--bw); animation: in-left var(--m-camera) var(--ease-snap) backwards; }

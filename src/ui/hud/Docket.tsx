@@ -1,14 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { CAST, STATUS_LABEL } from '../../shared/view.ts';
-import { FlaskIcon, GavelIcon, Kin, SpeechIcon, WarnIcon } from '../kit/index.ts';
+import { Kin } from '../kit/index.ts';
 import { act } from '../store.ts';
-import { DOCKET_LABEL, docketOf, type Answered, type DocketState } from './exhibits.ts';
+import { DOCKET_LABEL, docketOf, type Answered } from './exhibits.ts';
 import type { Moment } from './moment.ts';
 import './Docket.css';
 
-const ICON: Record<DocketState, ReactNode> = { claimed: <WarnIcon />, disputed: <SpeechIcon />, trial: <FlaskIcon />, sealed: <GavelIcon /> };
-
-/** Рейка улик: всё, что заявлено к показанному месту. Вердикт появляется вместе с событием вердикта. */
+/** Рейка улик: всё, что заявлено к показанному месту. Вердикт появляется вместе с событием вердикта. На виду только номера, ход дела в подсказке и для диктора. */
 export function Docket({ m }: { m: Moment }) {
   const items = docketOf(m.shown);
   const here = m.quiet ? undefined : m.claim?.id;
@@ -28,7 +26,6 @@ export function Docket({ m }: { m: Moment }) {
               <button type="button" className={`docket__one docket__one--${it.state} ${it.verdict ? `docket__one--${it.verdict.toLowerCase()}` : ''}`} aria-current={it.id === here || undefined}
                 aria-label={`Улика ${it.evidence}, ${word}: ${it.title}`} title={`${it.title}\n${word}`} onClick={() => act.go('evidence', { claimId: it.id })}>
                 <b><Kin>{it.evidence}</Kin></b>
-                <span className="docket__state" key={it.state} aria-hidden="true">{ICON[it.state]}<span>{DOCKET_LABEL[it.state]}</span></span>
               </button>
             </li>
           );

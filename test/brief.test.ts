@@ -59,7 +59,8 @@ test('Демо помечено как пример', () => {
 
 test('Языки: один список решает и про опыт, и про предупреждение', () => {
   assert.deepEqual(['a.py', 'a.js', 'a.mjs', 'a.cts', 'a.ts'].map(runtimeOf), ['python', 'node', 'node', 'node', 'node']);
-  assert.deepEqual(['a.jsx', 'a.tsx', 'a.go', 'README.md', 'py'].map(runtimeOf), [null, null, null, null, null]);
+  assert.deepEqual(['a.jsx', 'a.tsx'].map(runtimeOf), ['node', 'node'], 'собирает компилятор проекта, без него дело ответит отказом');
+  assert.deepEqual(['a.go', 'README.md', 'py'].map(runtimeOf), [null, null, null]);
   assert.deepEqual(languagesOf(['a.go', 'b.go', 'c.py', 'README.md']).map((x) => [x.language.name, x.files]), [['Go', 2], ['Python', 1]]);
   assert.equal(probeName('python', 'F01'), 'court_f01.py');
   assert.equal(probeName('node', 'F01'), 'court_f01.test.mjs');

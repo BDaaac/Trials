@@ -1,8 +1,8 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { PROVIDERS } from '../../core/events.ts';
 import { CAST, STATUS_LABEL, type Line } from '../../shared/view.ts';
-import { Button, DocIcon, IconButton, Kin, LiveIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, RefreshIcon, Spinner } from '../kit/index.ts';
-import { player, useApp, usePlayer } from '../store.ts';
+import { Button, DocIcon, EyeIcon, EyeOffIcon, IconButton, Kin, LiveIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, RefreshIcon, Spinner } from '../kit/index.ts';
+import { act, player, useApp, usePlayer } from '../store.ts';
 import { KIND_ICON } from './icons.tsx';
 import { clock, seekTo, speakerName, toggleShow, topic, type Moment } from './moment.ts';
 import './Deck.css';
@@ -63,7 +63,7 @@ function Now({ m }: { m: Moment }) {
 }
 
 /** Пульт показа. Управляет только курсором: дело и участники от него не зависят. */
-export function Deck({ m, protocol, onProtocol, children }: { m: Moment; protocol: boolean; onProtocol: () => void; children?: ReactNode }) {
+export function Deck({ m, protocol, onProtocol, text, children }: { m: Moment; protocol: boolean; onProtocol: () => void; /** Видна ли табличка с текстом. undefined: таблички на экране нет. */ text?: boolean; children?: ReactNode }) {
   const { playing, rate } = usePlayer();
   const over = m.atEnd && !playing && !m.open;
   const label = playing ? 'Пауза показа' : over ? 'Показать снова' : 'Продолжить показ';
@@ -90,6 +90,7 @@ export function Deck({ m, protocol, onProtocol, children }: { m: Moment; protoco
         <LiveSlot m={m} />
         <Now m={m} />
         <span className="deck__time" title="Запись протокола и время дела"><b>{m.shown.lines.length}/{m.now.lines.length}</b><i>{clock(m.shown.tMs)}</i></span>
+        {text !== undefined && <Button size="sm" tone={text ? 'ink' : 'yellow'} className="deck__text" icon={text ? <EyeOffIcon /> : <EyeIcon />} title="Клавиша H" onClick={() => act.showText(!text)}>{text ? 'Скрыть текст' : 'Показать текст'}</Button>}
         <Button size="sm" className="deck__protocol" icon={<DocIcon />} aria-expanded={protocol} onClick={onProtocol}>Протокол</Button>
         {children}
       </div>

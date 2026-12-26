@@ -1,12 +1,15 @@
 // Снимки выбранных экранов дела одним запуском, окно за краем экрана.
-// node tools/screens.mjs <папка> <дело> <экран[@событие[+мс]]> ... [--data папка]   Событие @K — номер показа, +мс — задержка снимка.
+// node tools/screens.mjs <папка> <дело> <экран[@событие[+мс]]> ... [--data папка] [--size 1920x1080] [--text 1.25]   Событие @K — номер показа, +мс — задержка снимка.
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { _electron } from 'playwright';
 const args = process.argv.slice(2);
-const own = args.indexOf('--data');
-const data = own < 0 ? mkdtempSync(join(tmpdir(), 'court-screens-')) : resolve(args.splice(own, 2)[1]);
+const option = (name) => (args.includes(name) ? args.splice(args.indexOf(name), 2)[1] : null);
+const own = option('--data');
+const data = own ? resolve(own) : mkdtempSync(join(tmpdir(), 'court-screens-'));
+const size = option('--size');
+const text = Number(option('--text'));
 const [dir, id, ...routes] = args;
 const root = resolve(import.meta.dirname, '..');
 mkdirSync(dir, { recursive: true });
@@ -16,6 +19,8 @@ const bad = [];
 page.on('pageerror', (e) => bad.push(String(e)));
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && bad.push(m.text()));
 await page.waitForFunction(() => window.act);
+if (size) await page.setViewportSize({ width: Number(size.split('x')[0]), height: Number(size.split('x')[1]) });
+if (text) await page.evaluate(async (s) => window.act.saveSettings({ ...(await window.court.getSettings()), textScale: s }), text);
 for (const r of routes) {
   const [route, at = ''] = r.split('@');
   const [n, ms] = at.split('+').map(Number);

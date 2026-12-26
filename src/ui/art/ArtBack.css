@@ -1,23 +1,46 @@
 /* Рисунок на весь кадр: ширина с запасом закрывает кадр, точка интереса стоит в --ax, --ay и не уводит край внутрь. */
 .fit { --w: calc(max(100cqw, 100cqh * var(--ar)) * var(--zoom)); --h: calc(var(--w) / var(--ar)); position: absolute; max-width: none; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 100cqw * var(--ax) - var(--w) * var(--fx), 0px); top: clamp(100cqh - var(--h), 100cqh * var(--ay) - var(--h) * var(--fy), 0px); }
 
+/* Голова целиком между верхом кадра и табличкой (--room). Узкому листу ширина кадра важнее: пустых краёв не бывает. */
+.whole { --pad: calc(10 * var(--u)); --h: max(100cqw / var(--ar), (var(--room, 64cqh) - 2 * var(--pad)) / var(--face), 72cqh); --w: calc(var(--h) * var(--ar)); position: absolute; max-width: none; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 100cqw * var(--ax) - var(--w) * var(--fx), 0px); top: min((var(--room, 64cqh) - var(--h) * var(--face)) / 2 - var(--h) * var(--top), 0px); }
+
+/* Текст убран: лист виден на всю высоту, до самого пульта; продолженный по бокам фон почти весь за краем */
+.is-bare .whole { --h: max(100cqw / min(var(--ar), 2), var(--room, 100cqh)); top: clamp(var(--room, 100cqh) - var(--h), (var(--room, 100cqh) - var(--h) * var(--face)) / 2 - var(--h) * var(--top), 0px); }
+.whole { transition: width 420ms ease-in-out, height 420ms ease-in-out, left 420ms ease-in-out, top 420ms ease-in-out; }
+
 .artback { position: absolute; inset: 0; z-index: -1; overflow: hidden; container-type: size; pointer-events: none; background: #08090d; }
 .artback > .fit { animation: art-in var(--m-camera) ease-out; }
 .artback::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 62%, rgb(8 6 16 / 0.6)); }
 @keyframes art-in { from { opacity: 0; } }
 /* Ожидание в зале: рисунок приходит, только если тишина затянулась */
-.artback--slow > .fit { animation-duration: 900ms; }
+.vigil__one { position: absolute; inset: 0; }
+.vigil__one.is-new { animation: art-in 1400ms ease-in-out; }
+.vigil.is-gone { animation: none; opacity: 0; transition: opacity var(--m-camera) ease-in; }
 .artback--hall { z-index: 1; background: none; animation: art-in 700ms 1400ms ease-out backwards; }
+.artback--hall::after { background: linear-gradient(rgb(8 6 16 / 0.35), transparent 16% 60%, rgb(8 6 16 / 0.5) 78%, rgb(8 6 16 / 0.94)); }
+.is-bare .artback--hall::after { background: linear-gradient(rgb(8 6 16 / 0.35), transparent 16% 82%, rgb(8 6 16 / 0.5)); }
 .has-protocol .artback--hall { right: calc(var(--panel-w) - 50 * var(--u)); }
-[data-motion=reduced] :is(.artback, .artback > .fit) { animation: none; }
+[data-motion=reduced] :is(.artback, .artback > .fit, .vigil__one, .whole) { animation: none; transition: none; }
 
 /* Показ события: появление, медленный наезд к точке интереса, уход. Двигаются только opacity и transform. */
-.cut { position: absolute; inset: calc(-1 * var(--nav-h)) 0 0; z-index: 1; overflow: hidden; container-type: size; pointer-events: none; animation: cut-life var(--life) linear both; }
+.cut { position: absolute; inset: 0; z-index: 1; overflow: hidden; container-type: size; pointer-events: none; animation: cut-life var(--life) linear both; }
 .has-protocol .cut { right: calc(var(--panel-w) - 50 * var(--u)); }
 @keyframes cut-life { 0% { opacity: 0; } 15% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
-.cut > .fit { transform-origin: calc(100% * var(--fx)) calc(100% * var(--fy)); animation: cut-push var(--life) linear both; will-change: transform; }
+.cut > .fit { transform-origin: calc(100% * var(--fx)) 0; animation: cut-push var(--life) linear both; will-change: transform; }
 @keyframes cut-push { from { transform: scale(1.01); } to { transform: scale(1.07); } }
-.cut::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(8 6 16 / 0.42), transparent 20% 60%, rgb(8 6 16 / 0.72)); }
+.cut::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 68%, rgb(8 6 16 / 0.6)); }
+.cut--told::after { display: none; }
+/* Пауза: рисунок и решающая цитата стоят, пока показ не продолжат */
+.cut.is-held, .cut.is-held > .fit, .cut.is-held ~ .hud__field .quotes { animation-play-state: paused; }
+.cut.is-held, .cut.is-held ~ .hud__field .quotes { opacity: 1 !important; }
+/* Исход опыта: одна чёрная плашка наискось. Те же слова стоят на табло опыта */
+.told { position: absolute; z-index: 2; right: 4%; bottom: 17%; max-width: 72%; rotate: -5deg; padding: calc(26 * var(--u)) calc(58 * var(--u)) calc(18 * var(--u)); color: var(--white); background: var(--ink); clip-path: polygon(2% 8%, 100% 0, 97% 94%, 0 100%); }
+.told b { display: block; font: italic 900 calc(150 * var(--u)) / 1 var(--font-display); text-transform: uppercase; }
+.told span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: 700 calc(34 * var(--u) * min(var(--text), 1.2)) / 1.3 var(--font-code); }
+.told em { font-style: normal; color: var(--error); }
+.told--held b { color: #8df05a; }
+/* Светлый плакат остаётся за теми, кому вспышки не мешают */
+[data-soft] .cut--broken > .fit { filter: brightness(0.42); }
 
 /* Рисунок на обложке папки вердикта */
 .artplate { position: relative; width: calc(330 * var(--u)); height: calc(196 * var(--u)); overflow: hidden; container-type: size; border: calc(4 * var(--u)) solid var(--raven); outline: calc(3 * var(--u)) solid var(--ink); }

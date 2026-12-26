@@ -48,6 +48,17 @@ test('python: ошибка воспроизводится, исправлени�
   assert.equal((await run(BUGGY, 'x = 1\n')).outcome, 'COLLECTION_ERROR');
 });
 
+test('python: раскладка src видна опыту, дочернему процессу и тестам, стандартную библиотеку не заслоняет', { skip }, async () => {
+  const f = files({ 'src/shop/__init__.py': '', 'src/shop/retry.py': BUGGY, 'src/types.py': 'x = 1\n', 'tests/test_a.py': 'import unittest, shop.retry\nclass T(unittest.TestCase):\n    def test_a(self): self.assertTrue(shop.retry.send)\n' });
+  const run = (probe: string) => runTests(sb, py!, probePlan('python', 'court_f01.py', f, 'src/shop/retry.py'), new Map(f).set('court_f01.py', Buffer.from(probe)), id());
+  const before = await run(PROBE.replace('from retry', 'from shop.retry'));
+  assert.ok(failedAsClaimed(before, 'F01'), before.detail + before.log);
+  assert.equal((await run('import unittest, subprocess, sys\nclass T(unittest.TestCase):\n    def test_a(self): subprocess.run([sys.executable, "-c", "import shop.retry, types; types.FunctionType"], check=True)\n')).outcome, 'PASSED');
+  assert.equal((await run('import shop.nothing\n')).outcome, 'COLLECTION_ERROR');
+  const suite = await runTests(sb, py!, detectToolchain(f)!.suite!, f, id());
+  assert.deepEqual([suite.outcome, suite.cases.length], ['PASSED', 1], suite.detail);
+});
+
 test('node: падение, ошибка импорта и пустой файл различаются', { skip }, async () => {
   const plan = probePlan('node', 'court_f01.test.mjs');
   const run = (src: string) => runTests(sb, js!, plan, files({ 'court_f01.test.mjs': src }), id());
@@ -78,6 +89,43 @@ test('зависимости: pytest ставится один раз, зате�
   assert.ok('image' in again && again.cached);
   const r = await runTests(sb, d.image, tc.suite as SuitePlan, f, id());
   assert.deepEqual(r.cases.map((c) => [c.name, c.status]), [['test_m.test_ok', 'passed'], ['test_m.test_bad', 'failed']], r.log);
+});
+
+test('зависимости: Vitest со своей настройкой запускается, компонент .tsx исполняется, пакеты остаются только для чтения', { skip, timeout: 600_000 }, async () => {
+  const good = files({
+    'package.json': JSON.stringify({ type: 'module', dependencies: { react: '19.2.0', 'react-dom': '19.2.0' }, devDependencies: { vitest: '4.0.18' } }),
+    'vite.config.ts': "import { defineConfig } from 'vitest/config';\nexport default defineConfig({ test: { include: ['src/**/*.test.ts'] } });\n",
+    'tsconfig.json': '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } } // пути',
+    'src/price.ts': 'export enum Cur { Rub = "₽" }\nexport const price = (x: number) => `${x}${Cur.Rub}`;\n',
+    'src/price.test.ts': "import { expect, test } from 'vitest';\nimport { price } from './price';\ntest('price', () => expect(price(1)).toBe('1₽'));\n",
+    'src/Tag.tsx': "import { price } from '@/price';\nimport './tag.css';\nexport const Tag = ({ x }: { x: number }) => <b>{price(x)}</b>;\n", 'src/tag.css': 'b { color: red }',
+  });
+  const bad = new Map(good).set('src/price.ts', Buffer.from(good.get('src/price.ts')!.toString().replace('${x}', '${x + 1}')));
+  const tc = detectToolchain(good)!;
+  const d = await sb.prepareDeps('node', tc.deps!.manifests, tc.deps!.argv, id());
+  assert.ok('image' in d, JSON.stringify(d));
+  const suite = (f: typeof good) => runTests(sb, d.image, tc.suite!, f, id());
+  const ok = await suite(good);
+  assert.equal(ok.outcome, 'PASSED', ok.detail + ok.log);
+  assert.equal((await suite(bad)).outcome, 'ASSERTION_FAILED');
+  assert.equal((await suite(new Map(good).set('vite.config.ts', Buffer.from("import 'no-such-plugin';")))).outcome, 'SETUP_ERROR');
+
+  const code = `import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Tag } from './src/Tag.tsx';
+test('tag', () => assert.equal(renderToStaticMarkup(createElement(Tag, { x: 1 })), '<b>1₽</b>', 'COURT F01: цена'));
+`;
+  const probe = (f: typeof good) => runTests(sb, d.image, probePlan('node', 'court_f01.test.mjs', f, 'src/Tag.tsx'), new Map(f).set('court_f01.test.mjs', Buffer.from(code)), id());
+  const drawn = await probe(good);
+  assert.equal(drawn.outcome, 'PASSED', drawn.detail + drawn.log);
+  assert.ok(failedAsClaimed(await probe(bad), 'F01'));
+  assert.equal((await probe(new Map(good).set('src/Tag.tsx', Buffer.from('export const Tag = () => <b>;')))).outcome, 'COLLECTION_ERROR');
+
+  const w = await sb.run({ image: d.image, files: good, argv: ['sh', '-c', 'touch node_modules/own && echo можно; touch node_modules/react/x; touch node_modules/.bin/x'], timeoutSec: 20, runId: id() });
+  assert.match(w.log, /^можно\n/);
+  assert.equal(w.log.match(/Read-only file system/g)?.length, 2, w.log);
 });
 
 test('изоляция: нет сети, прав root, записи в корень и папок компьютера', { skip }, async () => {

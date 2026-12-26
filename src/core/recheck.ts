@@ -4,10 +4,10 @@ import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import type { CaseRequest, Recheck, RecheckItem } from '../shared/api.ts';
-import { probeName, runtimeOf } from '../shared/languages.ts';
+import { isJsx, probeName, runtimeOf } from '../shared/languages.ts';
 import type { ClaimView } from '../shared/view.ts';
 import type { Lab } from './case.ts';
-import { failedAsClaimed, prepareImage, probePlan, runTests, type Files, type TestRun } from './runners.ts';
+import { detectToolchain, failedAsClaimed, prepareImage, probePlan, runTests, type Files, type TestRun } from './runners.ts';
 import type { Runtime, Sandbox } from './sandbox.ts';
 import { createSnapshot, inspectRepo, type Snapshot } from './snapshot.ts';
 
@@ -78,7 +78,8 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 test('syntax', () => {
   const f = ${JSON.stringify(`./${f}`)};
-  if (f.endsWith('ts')) stripTypeScriptTypes(readFileSync(f, 'utf8'));
+  if (f.endsWith('x')) globalThis[Symbol.for('court.compile')](readFileSync(f, 'utf8'), f);
+  else if (f.endsWith('ts')) stripTypeScriptTypes(readFileSync(f, 'utf8'));
   else execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
 });
 `,
@@ -130,8 +131,8 @@ export async function recheck(o: RecheckInput): Promise<Recheck> {
     if (!images.has(key)) images.set(key, prepareImage(lab, files, runtime, r.allowDeps, name('deps'), signal));
     return images.get(key)!;
   };
-  const shot = (img: string, runtime: Runtime, files: Files, file: string, code: string) =>
-    runTests(lab as Sandbox, img, probePlan(runtime, file), new Map(files).set(file, Buffer.from(code, 'utf8')), name(extname(file).slice(1)), 60, signal);
+  const shot = (img: string, runtime: Runtime, files: Files, file: string, code: string, about: string) =>
+    runTests(lab as Sandbox, img, probePlan(runtime, file, files, about), new Map(files).set(file, Buffer.from(code, 'utf8')), name(extname(file).slice(1)), 60, signal);
 
   const one = async (c: ClaimView): Promise<Ruling> => {
     const runtime = runtimeOf(c.file);
@@ -142,10 +143,13 @@ export async function recheck(o: RecheckInput): Promise<Recheck> {
     if (!now.has(c.file)) return { outcome: 'stale', reason: `Файла ${c.file} в проекте больше нет.` };
     const env = await image(runtime, now);
     if (!env.image) return { outcome: 'unknown', reason: env.notes.at(-1)?.text ?? 'Нет изолированной среды.' };
+    // Компонент собирает компилятор проекта: без него падение опыта ничего не говорит о коде.
+    const unfit = isJsx(c.file) ? detectToolchain(now, runtime)!.noJsx ?? env.failed : null;
+    if (unfit) return { outcome: 'unknown', reason: unfit };
 
     const runs: TestRun[] = [];
     while (runs.length < REPEATS && !signal.aborted) {
-      runs.push(await shot(env.image, runtime, now, file, code));
+      runs.push(await shot(env.image, runtime, now, file, code, c.file));
       if (!['PASSED', 'ASSERTION_FAILED'].includes(runs[0]!.outcome)) break;
     }
     const said = judgeRuns(runs, c.id);
@@ -158,13 +162,13 @@ export async function recheck(o: RecheckInput): Promise<Recheck> {
   const confirmFixed = async (c: ClaimView, said: Ruling, p: { runtime: Runtime; file: string; code: string; img: string }): Promise<Ruling> => {
     const lost = lostNames(p.code, old, now, c.file);
     if (lost.length) return { outcome: 'stale', reason: `В проекте больше нет имени ${lost.slice(0, 3).join(', ')}: опыт проверял именно его.` };
-    const syntax = await shot(p.img, p.runtime, now, probeName(p.runtime, 'syntax'), SYNTAX[p.runtime](c.file));
+    const syntax = await shot(p.img, p.runtime, now, probeName(p.runtime, 'syntax'), SYNTAX[p.runtime](c.file), c.file);
     if (syntax.outcome !== 'PASSED') {
       return syntax.outcome === 'COLLECTION_ERROR' ? { outcome: 'stale', reason: `Файл ${c.file} не собирается.` }
         : { outcome: 'unknown', reason: short(syntax.detail) || 'Не удалось проверить, что файл собирается.' };
     }
     const was = await image(p.runtime, old);
-    const control = was.image ? await shot(was.image, p.runtime, old, p.file, p.code) : null;
+    const control = was.image ? await shot(was.image, p.runtime, old, p.file, p.code, c.file) : null;
     if (!control || !failedAsClaimed(control, c.id)) return { outcome: 'unknown', reason: 'На прежнем коде опыт больше не падает: сравнивать не с чем.' };
     return said;
   };

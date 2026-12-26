@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { PROVIDERS, type CourtEvent, type ProviderId } from '../src/core/events.ts';
+import { MISQUOTE, PROVIDERS, type CourtEvent, type ProviderId } from '../src/core/events.ts';
 import { buildView } from '../src/shared/view.ts';
 import { ART, type Art } from '../src/ui/art/manifest.ts';
 import { aheadOf, SCENE_MS, scenesOf } from '../src/ui/art/moments.ts';
@@ -22,8 +22,9 @@ const FULL: Record<string, Art> = {};
 for (const h of Object.values(FILE)) for (const p of ['idle', 'speak', 'think', 'object', 'concede', 'shock']) for (const v of ['', '-b', '-c']) FULL[`cast/${h}-${p}${v}`] = a('pose');
 for (const n of ['raven', 'raven-gavel', 'raven-speak', 'raven-wait', 'raven-tilt', 'raven-wings']) FULL[`cast/${n}`] = a('judge');
 for (const n of [
-  ...PROVIDERS.flatMap((p) => [`claim-${p}`, `concede-${p}`, `inv-${p}`, `eyes-${p}-a`, `eyes-${p}-b`]), 'clash-claude-codex', 'clash-claude-agy', 'clash-codex-agy',
-  'lab-1', 'lab-2', 'patch-verified', 'closed', 'recess', 'lost-seat',
+  ...PROVIDERS.flatMap((p) => [`claim-${p}`, `concede-${p}`, `maintain-${p}`, `agree-${p}`, `verdict-fixed-${p}`, `inv-${p}`, `eyes-${p}-a`, `eyes-${p}-b`]), 'clash-claude-codex', 'clash-claude-agy', 'clash-codex-agy',
+  'open-trio', 'open-claude-codex', 'open-claude-agy', 'open-codex-agy', 'probe-failed', 'probe-passed', 'misquote',
+  'lab-1', 'lab-2', 'patch-verified', 'closed', 'recess', 'recess-trio', 'lost-seat',
 ]) FULL[`scene/${n}`] = a('scene');
 for (const n of ['hall-back', 'hall-back-2', 'hall-back-3']) FULL[`bg/${n}`] = a('hall');
 
@@ -49,6 +50,19 @@ test('список рисунков сходится с папкой assets', ()
     if (name.startsWith('scene/') && art.on !== 'prop') assert.ok(art.focus, `${name}: нет точки интереса`);
   }
   for (const h of Object.values(FILE)) for (const p of ['idle', 'speak', 'think', 'object', 'concede', 'shock']) assert.ok(`cast/${h}-${p}` in ART, `${h}-${p}`);
+});
+
+test('картины ожидания: у каждой, кроме крупных планов, отмечена голова и лист шире обычного кадра', () => {
+  const waits = Object.entries(ART).filter(([n]) => /^scene.(inv|lull)-/.test(n));
+  assert.ok(waits.length >= 39);
+  for (const [name, art] of waits) {
+    if (/inv-\w+-d$/.test(name)) continue;
+    assert.ok(art.head, name + ': нет головы, зал её обрежет');
+    const [top, chin, x] = art.head;
+    assert.ok(top >= 0 && chin > top + 0.3 && chin <= 0.8 && x > 0 && x < 1, name);
+    // Голова во всю высоту над табличкой (0.27 ширины окна) не оставляет пустых краёв
+    assert.ok(art.w / art.h >= 1.75, name);
+  }
 });
 
 test('поза: одинаковый показ одного журнала и никаких повторов подряд', () => {
@@ -100,12 +114,18 @@ test('сцена: только своё событие, верная пара, �
         prev = at;
         const v = buildView(events.slice(0, i + 1));
         const cue = cueFor(v, v.lines.at(-1)!, 'court');
+        const fixed = /^verdict-fixed-(.+)$/.exec(name)?.[1] ?? (name === 'patch-verified' ? 'agy' : null);
         const [kind, ...who] = name.split('-');
         if (kind === 'claim') assert.deepEqual([e.type, who[0]], ['CLAIM', e.actor]);
         else if (kind === 'concede') assert.deepEqual([e.type, who[0]], ['CONCESSION', e.actor]);
         else if (kind === 'clash') assert.deepEqual([e.type, [...who].sort()], ['OBJECTION', [cue.speaker!, cue.against!].sort()]);
+        else if (kind === 'maintain') assert.deepEqual([e.type, e.data.verdict, who[0]], ['SUPPORT', 'maintain', e.actor]);
+        else if (kind === 'agree') assert.deepEqual([e.type, e.data.verdict === 'maintain', who[0]], ['SUPPORT', false, e.actor]);
+        else if (kind === 'open') assert.equal(e.type, 'CASE_OPENED');
+        else if (kind === 'probe') assert.deepEqual([e.type, e.data.outcome], ['TEST_FINISHED', who[0] === 'passed' ? 'PASSED' : 'ASSERTION_FAILED']);
+        else if (fixed) assert.deepEqual([e.type, v.claims.find((c) => c.id === v.lines.at(-1)!.claimId)?.patch?.author], ['PATCH_VERIFIED', fixed]);
         else if (name === 'lab-1') assert.equal(e.actor, 'agy');
-        else assert.equal({ 'lab-2': 'TEST_STARTED', 'patch-verified': 'PATCH_VERIFIED', closed: 'CASE_COMPLETED', recess: 'CASE_PAUSED', 'lost-seat': 'PROVIDER_WAIVED' }[name], e.type, name);
+        else assert.equal({ 'lab-2': 'TEST_STARTED', closed: 'CASE_COMPLETED', recess: e.type === 'CASE_COMPLETED' ? e.type : 'CASE_PAUSED', 'recess-trio': 'CASE_PAUSED', misquote: 'CLAIM_DROPPED', 'lost-seat': 'PROVIDER_WAIVED' }[name], e.type, name);
         assert.ok(!cue.absent.some((id) => who.includes(id)), 'выбывшего на рисунке нет');
       }
       at += beatMs(e);
@@ -118,7 +138,7 @@ test('сцена: только своё событие, верная пара, �
 
 test('новое демо-дело показывает споры трёх пар, признание, опыт, исправление и закрытие', { skip: journals.length < 3 }, () => {
   const names = [...scenesOf(journals[0]!, FULL).values()].map((n) => n.slice(6));
-  for (const n of ['claim-claude', 'claim-codex', 'claim-agy', 'clash-claude-codex', 'clash-codex-agy', 'clash-claude-agy', 'concede-claude', 'lab-1', 'patch-verified', 'closed']) {
+  for (const n of ['claim-claude', 'claim-codex', 'claim-agy', 'clash-claude-codex', 'clash-codex-agy', 'clash-claude-agy', 'concede-claude', 'lab-1', 'open-trio', 'maintain-agy', 'probe-failed', 'verdict-fixed-codex', 'closed']) {
     assert.ok(names.includes(n), `${n} нет среди ${names.join(', ')}`);
   }
 });
@@ -126,8 +146,36 @@ test('новое демо-дело показывает споры трёх па
 test('события ожидания и потери: перерыв и пустое место', () => {
   const e = (seq: number, type: string, data = {}, actor = 'court') => ({ caseId: '009', seq, tMs: seq * 9000, actor, type, data }) as CourtEvent;
   const list = [e(1, 'CASE_OPENED', { project: 'x' }), e(2, 'CASE_PAUSED', { providers: ['agy'] }), e(3, 'NOTE', { text: 'a' }), e(4, 'NOTE', { text: 'b' }), e(5, 'NOTE', { text: 'c' }), e(6, 'PROVIDER_WAIVED', { provider: 'agy' })];
-  assert.deepEqual([...scenesOf(list, FULL)], [[2, 'scene/recess'], [6, 'scene/lost-seat']]);
-  assert.equal(scenesOf([e(1, 'CASE_OPENED'), e(2, 'NOTE', { text: 'Обвинений нет.' })], FULL).size, 0, 'нет события — нет показа');
+  // Перерыв наступил сразу после открытия: второй рисунок подряд не показываем
+  assert.deepEqual([...scenesOf(list, FULL)], [[1, 'scene/open-trio'], [6, 'scene/lost-seat']]);
+  assert.deepEqual([...scenesOf(list.slice(1), FULL)], [[2, 'scene/recess-trio'], [6, 'scene/lost-seat']]);
+  assert.deepEqual([...scenesOf([e(1, 'CASE_OPENED'), e(2, 'NOTE', { text: 'Обвинений нет.' })], FULL).keys()], [1], 'нет события — нет показа');
+});
+
+test('на рисунке только участники дела: пара, трое, выбывший и автор исправления', () => {
+  const e = (seq: number, type: string, data = {}, actor = 'court') => ({ caseId: '010', seq, tMs: seq * 9000, actor, type, data }) as CourtEvent;
+  const wait = (seq: number) => e(seq, 'NOTE', { text: 'Пауза в споре. '.repeat(20) });
+  const names = (list: CourtEvent[]) => [...scenesOf(list, FULL).values()].map((n) => n.slice(6));
+  assert.deepEqual(names([e(1, 'CASE_OPENED', { providers: ['agy', 'claude'] }), wait(2), e(3, 'CASE_COMPLETED')]), ['open-claude-agy', 'recess']);
+  assert.deepEqual(names([e(1, 'CASE_OPENED', { providers: ['codex'] }), wait(2), e(3, 'CASE_COMPLETED')]), ['recess']);
+  assert.deepEqual(names([e(1, 'CASE_OPENED', { providers: [...PROVIDERS] }), wait(2), e(3, 'PROVIDER_WAIVED', { provider: 'codex' }), wait(4), e(5, 'CASE_COMPLETED')]), ['open-trio', 'lost-seat', 'recess']);
+  const open = [e(1, 'CASE_OPENED', { providers: ['claude', 'codex'] }), wait(2)];
+  assert.deepEqual(names([...open, e(3, 'PATCH_CREATED', { claim: 'F01' }, 'claude'), e(4, 'PATCH_CREATED', { claim: 'F02' }, 'codex'), e(5, 'PATCH_VERIFIED', { claim: 'F01' })]), ['open-claude-codex', 'verdict-fixed-claude']);
+  assert.deepEqual(names([...open, e(3, 'PATCH_VERIFIED', { claim: 'F01' })]), ['open-claude-codex'], 'автора нет — нет и рисунка');
+});
+
+test('исход опыта и неточная ссылка: рисунок только у однозначного события', () => {
+  const e = (seq: number, type: string, data = {}, actor = 'runner') => ({ caseId: '011', seq, tMs: seq * 9000, actor, type, data }) as CourtEvent;
+  const after = (data: object, type = 'TEST_FINISHED', actor = 'runner') => [...scenesOf([e(1, 'NOTE', { text: 'а' }, 'court'), e(2, type, data, actor)], FULL).values()][0];
+  const run = { claim: 'F01', phase: 'before', repeats: ['PASSED', 'PASSED'], outcome: 'PASSED' };
+  assert.equal(after(run), 'scene/probe-passed');
+  assert.equal(after({ ...run, outcome: 'ASSERTION_FAILED', repeats: ['ASSERTION_FAILED'] }), 'scene/probe-failed');
+  assert.equal(after({ ...run, outcome: 'ASSERTION_FAILED', repeats: ['ASSERTION_FAILED', 'PASSED'] }), undefined, 'повторы разошлись');
+  assert.equal(after({ ...run, outcome: 'COLLECTION_ERROR', repeats: ['COLLECTION_ERROR'] }), undefined, 'опыт не состоялся');
+  assert.equal(after({ ...run, phase: 'after' }), undefined);
+  assert.equal(after({ ...run, claim: undefined, phase: 'suite' }), undefined, 'тесты проекта — не опыт');
+  assert.equal(after({ title: 'x', reason: MISQUOTE.quote }, 'CLAIM_DROPPED', 'agy'), 'scene/misquote');
+  assert.equal(after({ title: 'x', reason: 'Файл вне области проверки.' }, 'CLAIM_DROPPED', 'agy'), undefined);
 });
 
 test('варианты сцен: в соседних делах разные, внутри дела не повторяются, повод остаётся верным', () => {

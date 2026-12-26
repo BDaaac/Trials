@@ -74,6 +74,22 @@ export const lampsOf = (run: Pick<RunView, 'running' | 'repeats'>): Lamp[] =>
   run.running ? [] : run.repeats.map((o) => (o === 'PASSED' ? { state: 'held', word: 'Как ожидалось' }
     : o === 'ASSERTION_FAILED' ? { state: 'broken', word: 'Нарушено' } : { state: 'void', word: VOID[o] ?? 'Не состоялся' }));
 
+/** Сколько повторов прошло как ожидалось. Старый журнал повторов не знает: там счёт тестов. */
+export const heldOf = (run: Pick<RunView, 'repeats' | 'passed' | 'total'>): [number, number] =>
+  run.repeats.length ? [run.repeats.filter((o) => o === 'PASSED').length, run.repeats.length] : [run.passed, run.total];
+
+export interface Told { tone: 'broken' | 'held'; word: string; detail: string; /** Полученное вместо ожидаемого. */ got?: string }
+
+const times = (n: number) => (n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'раза' : 'раз');
+
+/** Исход опыта словами, которые не спутать: «пройден» могло значить и успех кода, и успех обвинения. null: опыта не было или он не состоялся. */
+export function toldOf(run: RunView | undefined): Told | null {
+  if (!run || run.running || run.phase === 'suite' || neverRan(run)) return null;
+  const [held, all] = heldOf(run);
+  if (run.outcome === 'PASSED') return { tone: 'held', word: 'Сбоя нет', detail: all > 1 ? `повторили ${all} ${times(all)}, ${held === all ? 'всё верно' : `верно ${held}`}` : 'всё верно' };
+  return run.expected && run.actual ? { tone: 'broken', word: 'Сбой есть', detail: `ждали ${run.expected}, получили `, got: run.actual } : { tone: 'broken', word: 'Сбой есть', detail: `верно ${held} из ${all}` };
+}
+
 export const lampsAgree = (lamps: readonly Lamp[]): boolean => lamps.every((l) => l.word === lamps[0]?.word);
 
 // ——— Рейка улик ———

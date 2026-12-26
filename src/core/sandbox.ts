@@ -54,7 +54,8 @@ const OUT_FILES = new Set(['status', 'report.xml', 'report.json']);
 // Скрипт внутри контейнера: снимок приходит в stdin, отчёт уходит в stdout, журнал теста — в stderr.
 const ENTRY = [
   'tar -xzf - -C /work || exit 126',
-  'if [ -d /var/tmp/deps/node_modules ] && [ ! -e /work/node_modules ]; then ln -s /var/tmp/deps/node_modules /work/node_modules; fi',
+  // Ссылка на каждый пакет, а не на всю папку: Vite, Vitest и Babel пишут временное прямо в node_modules, а образ только для чтения.
+  'if [ -d /var/tmp/deps/node_modules ] && [ ! -e /work/node_modules ]; then mkdir /work/node_modules && find /var/tmp/deps/node_modules -mindepth 1 -maxdepth 1 -exec ln -s -t /work/node_modules {} +; fi',
   't=$1; shift',
   'timeout -k 2 "$t" "$@" </dev/null >&2',
   'echo $? > /out/status',

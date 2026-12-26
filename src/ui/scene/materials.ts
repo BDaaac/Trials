@@ -479,6 +479,8 @@ export function spriteMaterial(s: Shared, accent: number): THREE.ShaderMaterial 
         // Молчащий уходит в тень штрихом и холодом, а не серой плёнкой.
         float shade=1.-uLight; vec3 cold=mix(c,vec3(g),.35)*vec3(.70,.66,.88);
         c=mix(c,cold,clamp(shade*1.5,0.,1.));
+        // В дуэли слушающий темнее ещё на ступень: светлый в кадре один.
+        c*=1.-.32*smoothstep(.4,.8,shade);
         // Свет сверху, к низу фигура уходит в сумрак зала.
         c*=mix(vec3(.50,.40,.66),vec3(1.03,1.,1.02),smoothstep(uCut+.35,uCut+2.0,vY));
         // Свет трибуны снизу и розовый воздух зала.

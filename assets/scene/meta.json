@@ -14,49 +14,49 @@
   "file": "eyes-agy-a.webp",
   "focus": [
    0.52,
-   0.52
+   0.579
   ]
  },
  "eyes-agy-b": {
   "file": "eyes-agy-b.webp",
   "focus": [
-   0.6,
-   0.54
+   0.5,
+   0.606
   ]
  },
  "eyes-claude-a": {
   "file": "eyes-claude-a.webp",
   "focus": [
    0.5,
-   0.6
+   0.553
   ]
  },
  "eyes-claude-b": {
   "file": "eyes-claude-b.webp",
   "focus": [
    0.5,
-   0.56
+   0.579
   ]
  },
  "eyes-codex-a": {
   "file": "eyes-codex-a.webp",
   "focus": [
-   0.53,
-   0.5
+   0.52,
+   0.553
   ]
  },
  "eyes-codex-b": {
   "file": "eyes-codex-b.webp",
   "focus": [
    0.5,
-   0.52
+   0.54
   ]
  },
  "eyes-raven-a": {
   "file": "eyes-raven-a.webp",
   "focus": [
-   0.43,
-   0.42
+   0.41,
+   0.5
   ]
  },
  "inv-claude": {
@@ -64,13 +64,18 @@
   "focus": [
    0.5,
    0.48
+  ],
+  "head": [
+   0.01,
+   0.74,
+   0.5
   ]
  },
  "recess": {
   "file": "recess.webp",
   "focus": [
-   0.66,
-   0.6
+   0.52,
+   0.34
   ]
  },
  "claim-claude": {
@@ -104,8 +109,8 @@
  "verdict-refuted": {
   "file": "verdict-refuted.webp",
   "focus": [
-   0.5,
-   0.5
+   0.2,
+   0.4
   ]
  },
  "claim-codex": {
@@ -119,28 +124,21 @@
   "file": "verdict-blocked.webp",
   "focus": [
    0.36,
-   0.55
+   0.3
   ]
  },
  "verdict-insufficient": {
   "file": "verdict-insufficient.webp",
   "focus": [
-   0.62,
+   0.2,
    0.4
-  ]
- },
- "raven-throne-b": {
-  "file": "raven-throne-b.webp",
-  "focus": [
-   0.5,
-   0.45
   ]
  },
  "lost-seat-codex": {
   "file": "lost-seat-codex.webp",
   "focus": [
-   0.68,
-   0.33
+   0.52,
+   0.36
   ]
  },
  "archive-2": {
@@ -202,29 +200,39 @@
  "inv-codex": {
   "file": "inv-codex.webp",
   "focus": [
-   0.5,
-   0.48
+   0.4807,
+   0.52
+  ],
+  "head": [
+   0,
+   0.66,
+   0.52
   ]
  },
  "inv-agy": {
   "file": "inv-agy.webp",
   "focus": [
-   0.52,
+   0.546,
    0.36
+  ],
+  "head": [
+   0.02,
+   0.49,
+   0.52
   ]
  },
  "verdict-contested": {
   "file": "verdict-contested.webp",
   "focus": [
-   0.5,
+   0.2,
    0.4
   ]
  },
  "patch-verified": {
   "file": "patch-verified.webp",
   "focus": [
-   0.48,
-   0.48
+   0.52,
+   0.36
   ]
  },
  "closed": {
@@ -232,6 +240,906 @@
   "focus": [
    0.48,
    0.38
+  ]
+ },
+ "lab-2": {
+  "file": "lab-2.webp",
+  "focus": [
+   0.52,
+   0.36
+  ]
+ },
+ "lost-seat-claude": {
+  "file": "lost-seat-claude.webp",
+  "focus": [
+   0.52,
+   0.36
+  ]
+ },
+ "lost-seat-agy": {
+  "file": "lost-seat-agy.webp",
+  "focus": [
+   0.52,
+   0.36
+  ]
+ },
+ "verdict-confirmed-b": {
+  "file": "verdict-confirmed-b.webp",
+  "focus": [
+   0.2,
+   0.4
+  ]
+ },
+ "inv-claude-b": {
+  "file": "inv-claude-b.webp",
+  "focus": [
+   0.4923,
+   0.37
+  ],
+  "head": [
+   0,
+   0.56,
+   0.49
+  ]
+ },
+ "inv-claude-c": {
+  "file": "inv-claude-c.webp",
+  "focus": [
+   0.3164,
+   0.4
+  ],
+  "head": [
+   0,
+   0.59,
+   0.3164
+  ]
+ },
+ "lull-claude-e": {
+  "file": "lull-claude-e.webp",
+  "focus": [
+   0.6337,
+   0.41
+  ],
+  "head": [
+   0.01,
+   0.52,
+   0.6
+  ]
+ },
+ "inv-codex-g": {
+  "file": "inv-codex-g.webp",
+  "focus": [
+   0.42,
+   0.33
+  ],
+  "head": [
+   0.03,
+   0.47,
+   0.42
+  ]
+ },
+ "inv-codex-m": {
+  "file": "inv-codex-m.webp",
+  "focus": [
+   0.5064,
+   0.47
+  ],
+  "head": [
+   0,
+   0.71,
+   0.51
+  ]
+ },
+ "lull-codex-c": {
+  "file": "lull-codex-c.webp",
+  "focus": [
+   0.4688,
+   0.39
+  ],
+  "head": [
+   0,
+   0.57,
+   0.46
+  ]
+ },
+ "lull-codex-e": {
+  "file": "lull-codex-e.webp",
+  "focus": [
+   0.2522,
+   0.47
+  ],
+  "head": [
+   0,
+   0.74,
+   0.42
+  ]
+ },
+ "inv-agy-b": {
+  "file": "inv-agy-b.webp",
+  "focus": [
+   0.3896,
+   0.42
+  ],
+  "head": [
+   0,
+   0.65,
+   0.45
+  ]
+ },
+ "inv-agy-c": {
+  "file": "inv-agy-c.webp",
+  "focus": [
+   0.4256,
+   0.42
+  ],
+  "head": [
+   0,
+   0.57,
+   0.44
+  ]
+ },
+ "inv-agy-m": {
+  "file": "inv-agy-m.webp",
+  "focus": [
+   0.6091,
+   0.5
+  ],
+  "head": [
+   0,
+   0.67,
+   0.58
+  ]
+ },
+ "lull-agy-f": {
+  "file": "lull-agy-f.webp",
+  "focus": [
+   0.2938,
+   0.36
+  ],
+  "head": [
+   0.01,
+   0.54,
+   0.34
+  ]
+ },
+ "inv-claude-i": {
+  "file": "inv-claude-i.webp",
+  "focus": [
+   0.3921,
+   0.48
+  ],
+  "head": [
+   0,
+   0.66,
+   0.55
+  ]
+ },
+ "inv-agy-d": {
+  "file": "inv-agy-d.webp",
+  "focus": [
+   0.5,
+   0.52
+  ]
+ },
+ "inv-agy-e": {
+  "file": "inv-agy-e.webp",
+  "focus": [
+   0.3421,
+   0.4
+  ],
+  "head": [
+   0,
+   0.68,
+   0.46
+  ]
+ },
+ "lull-agy-g": {
+  "file": "lull-agy-g.webp",
+  "focus": [
+   0.5694,
+   0.41
+  ],
+  "head": [
+   0,
+   0.62,
+   0.59
+  ]
+ },
+ "lull-agy-h": {
+  "file": "lull-agy-h.webp",
+  "focus": [
+   0.4652,
+   0.4
+  ],
+  "head": [
+   0,
+   0.68,
+   0.54
+  ]
+ },
+ "lull-agy-i": {
+  "file": "lull-agy-i.webp",
+  "focus": [
+   0.5624,
+   0.35
+  ],
+  "head": [
+   0,
+   0.57,
+   0.58
+  ]
+ },
+ "lull-agy-j": {
+  "file": "lull-agy-j.webp",
+  "focus": [
+   0.3069,
+   0.36
+  ],
+  "head": [
+   0,
+   0.57,
+   0.38
+  ]
+ },
+ "inv-agy-k": {
+  "file": "inv-agy-k.webp",
+  "focus": [
+   0.5015,
+   0.35
+  ],
+  "head": [
+   0,
+   0.52,
+   0.52
+  ]
+ },
+ "inv-agy-l": {
+  "file": "inv-agy-l.webp",
+  "focus": [
+   0.4266,
+   0.5
+  ],
+  "head": [
+   0,
+   0.71,
+   0.42
+  ]
+ },
+ "inv-claude-d": {
+  "file": "inv-claude-d.webp",
+  "focus": [
+   0.45,
+   0.5
+  ]
+ },
+ "inv-claude-f": {
+  "file": "inv-claude-f.webp",
+  "focus": [
+   0.3537,
+   0.35
+  ],
+  "head": [
+   0,
+   0.54,
+   0.41
+  ]
+ },
+ "inv-claude-g": {
+  "file": "inv-claude-g.webp",
+  "focus": [
+   0.352,
+   0.36
+  ],
+  "head": [
+   0.02,
+   0.58,
+   0.43
+  ]
+ },
+ "inv-claude-h": {
+  "file": "inv-claude-h.webp",
+  "focus": [
+   0.5569,
+   0.35
+  ],
+  "head": [
+   0,
+   0.49,
+   0.55
+  ]
+ },
+ "inv-claude-j": {
+  "file": "inv-claude-j.webp",
+  "focus": [
+   0.5277,
+   0.35
+  ],
+  "head": [
+   0,
+   0.56,
+   0.47
+  ]
+ },
+ "lull-claude-k": {
+  "file": "lull-claude-k.webp",
+  "focus": [
+   0.648,
+   0.35
+  ],
+  "head": [
+   0.01,
+   0.51,
+   0.63
+  ]
+ },
+ "inv-claude-l": {
+  "file": "inv-claude-l.webp",
+  "focus": [
+   0.4299,
+   0.424
+  ],
+  "head": [
+   0.01,
+   0.66,
+   0.61
+  ]
+ },
+ "inv-claude-m": {
+  "file": "inv-claude-m.webp",
+  "focus": [
+   0.4686,
+   0.38
+  ],
+  "head": [
+   0,
+   0.58,
+   0.51
+  ]
+ },
+ "inv-codex-b": {
+  "file": "inv-codex-b.webp",
+  "focus": [
+   0.4037,
+   0.385
+  ],
+  "head": [
+   0,
+   0.6,
+   0.52
+  ]
+ },
+ "inv-codex-d": {
+  "file": "inv-codex-d.webp",
+  "focus": [
+   0.55,
+   0.48
+  ]
+ },
+ "lull-codex-f": {
+  "file": "lull-codex-f.webp",
+  "focus": [
+   0.5244,
+   0.35
+  ],
+  "head": [
+   0,
+   0.48,
+   0.53
+  ]
+ },
+ "lull-codex-h": {
+  "file": "lull-codex-h.webp",
+  "focus": [
+   0.4993,
+   0.39
+  ],
+  "head": [
+   0,
+   0.59,
+   0.54
+  ]
+ },
+ "inv-codex-i": {
+  "file": "inv-codex-i.webp",
+  "focus": [
+   0.4609,
+   0.35
+  ],
+  "head": [
+   0,
+   0.58,
+   0.5
+  ]
+ },
+ "lull-codex-j": {
+  "file": "lull-codex-j.webp",
+  "focus": [
+   0.7215,
+   0.38
+  ],
+  "head": [
+   0,
+   0.6,
+   0.7
+  ]
+ },
+ "inv-codex-k": {
+  "file": "inv-codex-k.webp",
+  "focus": [
+   0.433,
+   0.51
+  ],
+  "head": [
+   0,
+   0.7,
+   0.47
+  ]
+ },
+ "inv-codex-l": {
+  "file": "inv-codex-l.webp",
+  "focus": [
+   0.4944,
+   0.35
+  ],
+  "head": [
+   0,
+   0.54,
+   0.52
+  ]
+ },
+ "raven-throne": {
+  "file": "raven-throne.webp",
+  "focus": [
+   0.52,
+   0.34
+  ]
+ },
+ "verdict-fixed-agy": {
+  "file": "verdict-fixed-agy.webp",
+  "focus": [
+   0.2,
+   0.36
+  ]
+ },
+ "claim-claude-c": {
+  "file": "claim-claude-c.webp",
+  "focus": [
+   0.6,
+   0.3
+  ]
+ },
+ "claim-claude-d": {
+  "file": "claim-claude-d.webp",
+  "focus": [
+   0.5,
+   0.3
+  ]
+ },
+ "claim-claude-e": {
+  "file": "claim-claude-e.webp",
+  "focus": [
+   0.62,
+   0.34
+  ]
+ },
+ "claim-codex-b": {
+  "file": "claim-codex-b.webp",
+  "focus": [
+   0.4,
+   0.26
+  ]
+ },
+ "claim-codex-c": {
+  "file": "claim-codex-c.webp",
+  "focus": [
+   0.49,
+   0.3
+  ]
+ },
+ "claim-codex-d": {
+  "file": "claim-codex-d.webp",
+  "focus": [
+   0.53,
+   0.34
+  ]
+ },
+ "claim-agy-b": {
+  "file": "claim-agy-b.webp",
+  "focus": [
+   0.46,
+   0.34
+  ]
+ },
+ "claim-agy-c": {
+  "file": "claim-agy-c.webp",
+  "focus": [
+   0.45,
+   0.34
+  ]
+ },
+ "claim-agy-d": {
+  "file": "claim-agy-d.webp",
+  "focus": [
+   0.66,
+   0.34
+  ]
+ },
+ "clash-claude-codex-b": {
+  "file": "clash-claude-codex-b.webp",
+  "focus": [
+   0.5,
+   0.34
+  ]
+ },
+ "clash-claude-codex-c": {
+  "file": "clash-claude-codex-c.webp",
+  "focus": [
+   0.48,
+   0.32
+  ]
+ },
+ "clash-claude-codex-d": {
+  "file": "clash-claude-codex-d.webp",
+  "focus": [
+   0.5,
+   0.3
+  ]
+ },
+ "clash-claude-agy-b": {
+  "file": "clash-claude-agy-b.webp",
+  "focus": [
+   0.52,
+   0.32
+  ]
+ },
+ "clash-claude-agy-c": {
+  "file": "clash-claude-agy-c.webp",
+  "focus": [
+   0.5,
+   0.34
+  ]
+ },
+ "clash-claude-agy-d": {
+  "file": "clash-claude-agy-d.webp",
+  "focus": [
+   0.45,
+   0.32
+  ]
+ },
+ "clash-codex-agy-b": {
+  "file": "clash-codex-agy-b.webp",
+  "focus": [
+   0.42,
+   0.32
+  ]
+ },
+ "clash-codex-agy-c": {
+  "file": "clash-codex-agy-c.webp",
+  "focus": [
+   0.5,
+   0.34
+  ]
+ },
+ "clash-codex-agy-d": {
+  "file": "clash-codex-agy-d.webp",
+  "focus": [
+   0.48,
+   0.34
+  ]
+ },
+ "concede-claude-b": {
+  "file": "concede-claude-b.webp",
+  "focus": [
+   0.24,
+   0.34
+  ]
+ },
+ "concede-claude-c": {
+  "file": "concede-claude-c.webp",
+  "focus": [
+   0.71,
+   0.3
+  ]
+ },
+ "concede-codex-b": {
+  "file": "concede-codex-b.webp",
+  "focus": [
+   0.2,
+   0.32
+  ]
+ },
+ "concede-codex-c": {
+  "file": "concede-codex-c.webp",
+  "focus": [
+   0.68,
+   0.34
+  ]
+ },
+ "concede-agy-b": {
+  "file": "concede-agy-b.webp",
+  "focus": [
+   0.26,
+   0.36
+  ]
+ },
+ "concede-agy-c": {
+  "file": "concede-agy-c.webp",
+  "focus": [
+   0.7,
+   0.34
+  ]
+ },
+ "verdict-confirmed-c": {
+  "file": "verdict-confirmed-c.webp",
+  "focus": [
+   0.3,
+   0.24
+  ]
+ },
+ "verdict-confirmed-d": {
+  "file": "verdict-confirmed-d.webp",
+  "focus": [
+   0.36,
+   0.28
+  ]
+ },
+ "verdict-confirmed-e": {
+  "file": "verdict-confirmed-e.webp",
+  "focus": [
+   0.27,
+   0.4
+  ]
+ },
+ "verdict-refuted-b": {
+  "file": "verdict-refuted-b.webp",
+  "focus": [
+   0.26,
+   0.22
+  ]
+ },
+ "verdict-refuted-c": {
+  "file": "verdict-refuted-c.webp",
+  "focus": [
+   0.21,
+   0.25
+  ]
+ },
+ "verdict-refuted-d": {
+  "file": "verdict-refuted-d.webp",
+  "focus": [
+   0.28,
+   0.28
+  ]
+ },
+ "verdict-insufficient-b": {
+  "file": "verdict-insufficient-b.webp",
+  "focus": [
+   0.32,
+   0.34
+  ]
+ },
+ "verdict-insufficient-c": {
+  "file": "verdict-insufficient-c.webp",
+  "focus": [
+   0.37,
+   0.36
+  ]
+ },
+ "verdict-insufficient-d": {
+  "file": "verdict-insufficient-d.webp",
+  "focus": [
+   0.44,
+   0.34
+  ]
+ },
+ "verdict-contested-b": {
+  "file": "verdict-contested-b.webp",
+  "focus": [
+   0.33,
+   0.24
+  ]
+ },
+ "verdict-contested-c": {
+  "file": "verdict-contested-c.webp",
+  "focus": [
+   0.27,
+   0.34
+  ]
+ },
+ "verdict-contested-d": {
+  "file": "verdict-contested-d.webp",
+  "focus": [
+   0.34,
+   0.34
+  ]
+ },
+ "verdict-blocked-b": {
+  "file": "verdict-blocked-b.webp",
+  "focus": [
+   0.27,
+   0.36
+  ]
+ },
+ "verdict-blocked-c": {
+  "file": "verdict-blocked-c.webp",
+  "focus": [
+   0.3,
+   0.3
+  ]
+ },
+ "verdict-blocked-d": {
+  "file": "verdict-blocked-d.webp",
+  "focus": [
+   0.32,
+   0.34
+  ]
+ },
+ "verdict-fixed-claude": {
+  "file": "verdict-fixed-claude.webp",
+  "focus": [
+   0.24,
+   0.34
+  ]
+ },
+ "verdict-fixed-codex": {
+  "file": "verdict-fixed-codex.webp",
+  "focus": [
+   0.23,
+   0.36
+  ]
+ },
+ "verdict-fixed-agy-b": {
+  "file": "verdict-fixed-agy-b.webp",
+  "focus": [
+   0.22,
+   0.34
+  ]
+ },
+ "open-trio": {
+  "file": "open-trio.webp",
+  "focus": [
+   0.49,
+   0.24
+  ]
+ },
+ "open-claude-codex": {
+  "file": "open-claude-codex.webp",
+  "focus": [
+   0.5,
+   0.24
+  ]
+ },
+ "open-claude-agy": {
+  "file": "open-claude-agy.webp",
+  "focus": [
+   0.48,
+   0.2
+  ]
+ },
+ "open-codex-agy": {
+  "file": "open-codex-agy.webp",
+  "focus": [
+   0.48,
+   0.22
+  ]
+ },
+ "maintain-claude": {
+  "file": "maintain-claude.webp",
+  "focus": [
+   0.49,
+   0.36
+  ]
+ },
+ "maintain-codex": {
+  "file": "maintain-codex.webp",
+  "focus": [
+   0.5,
+   0.36
+  ]
+ },
+ "maintain-agy": {
+  "file": "maintain-agy.webp",
+  "focus": [
+   0.49,
+   0.36
+  ]
+ },
+ "agree-claude": {
+  "file": "agree-claude.webp",
+  "focus": [
+   0.4,
+   0.3
+  ]
+ },
+ "agree-codex": {
+  "file": "agree-codex.webp",
+  "focus": [
+   0.59,
+   0.34
+  ]
+ },
+ "agree-agy": {
+  "file": "agree-agy.webp",
+  "focus": [
+   0.39,
+   0.34
+  ]
+ },
+ "probe-failed": {
+  "file": "probe-failed.webp",
+  "focus": [
+   0.48,
+   0.36
+  ]
+ },
+ "probe-failed-b": {
+  "file": "probe-failed-b.webp",
+  "focus": [
+   0.42,
+   0.34
+  ]
+ },
+ "probe-passed": {
+  "file": "probe-passed.webp",
+  "focus": [
+   0.57,
+   0.3
+  ]
+ },
+ "probe-passed-b": {
+  "file": "probe-passed-b.webp",
+  "focus": [
+   0.57,
+   0.28
+  ]
+ },
+ "closed-b": {
+  "file": "closed-b.webp",
+  "focus": [
+   0.47,
+   0.28
+  ]
+ },
+ "recess-trio": {
+  "file": "recess-trio.webp",
+  "focus": [
+   0.47,
+   0.4
+  ]
+ },
+ "recess-b": {
+  "file": "recess-b.webp",
+  "focus": [
+   0.7,
+   0.4
+  ]
+ },
+ "misquote": {
+  "file": "misquote.webp",
+  "focus": [
+   0.36,
+   0.24
+  ]
+ },
+ "eyes-claude-c": {
+  "file": "eyes-claude-c.webp",
+  "focus": [
+   0.48,
+   0.579
+  ]
+ },
+ "eyes-codex-c": {
+  "file": "eyes-codex-c.webp",
+  "focus": [
+   0.52,
+   0.5
+  ]
+ },
+ "eyes-agy-c": {
+  "file": "eyes-agy-c.webp",
+  "focus": [
+   0.6,
+   0.606
   ]
  }
 }

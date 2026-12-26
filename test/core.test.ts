@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ADAPTERS, settle, type AttemptState } from '../src/core/adapters.ts';
+import { ADAPTERS, LOST_FORM, settle, unfold, type AttemptState } from '../src/core/adapters.ts';
 import { attemptFiles, cleanEnv, harvest, startAttempt } from '../src/core/attempt.ts';
 import type { ProviderId } from '../src/core/events.ts';
 import { Journal, JournalCorruptError, readJournal, unfinishedAttempts } from '../src/core/journal.ts';
 import { redact } from '../src/core/redact.ts';
-import { detectToolchain, parseJUnit } from '../src/core/runners.ts';
+import { classifyRun, detectToolchain, parseJUnit, probeHint, probePlan, pythonRoots, type Files } from '../src/core/runners.ts';
 import { ruleOnClaim, ruleOnPatch, type Experiment, type PatchCheck } from '../src/core/verdict.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,6 +28,28 @@ test('claude: настоящий поток даёт находку, покры�
   const r = settle(s, { code: 0 });
   assert.ok(r.ok);
   assert.equal((r.output as any).findings[0].line, 7);
+});
+
+test('claude: ответ, сложенный в одно поле, не теряется, а настоящий отказ остаётся отказом', () => {
+  const folded = (tail: string) => ({ summary: `Всё прочитано.</summary>\n<findings>${tail}</findings>\n</invoke>` });
+  assert.deepEqual(unfold(folded('[{"line":7}]')), { summary: 'Всё прочитано.', findings: [{ line: 7 }] });
+  for (const x of [folded('<finding><title>Теги вместо JSON</title></finding>'), folded('[{"line":7'), { summary: 'Обычный текст.' }, null, []]) assert.equal(unfold(x), null);
+
+  const talk = (...inputs: unknown[]) => {
+    const p = ADAPTERS.claude.parser('C:\\snap', ['a.py']);
+    const say = (e: unknown) => p.push(JSON.stringify(e));
+    say({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'r', name: 'Read', input: { file_path: 'C:\\snap\\a.py' } }] } });
+    say({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'r', content: 'x' }] } });
+    inputs.forEach((input, i) => say({ type: 'assistant', message: { content: [{ type: 'tool_use', id: `s${i}`, name: 'StructuredOutput', input }] } }));
+    say({ type: 'result', subtype: LOST_FORM, is_error: true });
+    return settle(p.state, { code: 1 });
+  };
+  // Берём первый целый ответ: в следующих попытках его уже сокращают.
+  const got = talk(folded('<finding/>'), folded('[{"line":7}]'), folded('[]'));
+  assert.ok(got.ok);
+  assert.deepEqual((got.output as any).findings, [{ line: 7 }]);
+  const lost = talk({ summary: 'Обычный текст.' });
+  assert.ok(!lost.ok && lost.kind === 'FAILED' && lost.detail.includes(LOST_FORM));
 });
 
 test('agy: настоящий поток даёт находку и покрытие', () => {
@@ -244,6 +266,58 @@ test('зависимости: параметры pip, адреса и пути �
   assert.ok(pkg({ dependencies: { a: '^1.0.0', b: 'npm:@x/y@2' } }).deps);
   for (const v of ['user/repo', 'git+https://x/y', 'http://127.0.0.1/a.tgz', 'file:../a']) assert.equal(pkg({ dependencies: { a: v } }).deps, null, v);
   assert.equal(pkg({ dependencies: { a: '1' } }, { packages: { 'node_modules/a': { resolved: 'http://host.docker.internal/a.tgz' } } }).deps, null);
+});
+
+const project = (o: Record<string, string>): Files => new Map(Object.entries(o).map(([k, v]) => [k, Buffer.from(v)]));
+
+test('python: папки src и вложенные проекты в путях, плоский проект запускается как раньше', () => {
+  const flat = project({ 'app.py': '', 'test_app.py': 'import unittest', 'pkg/__init__.py': '' });
+  assert.deepEqual(pythonRoots(flat), []);
+  assert.deepEqual(probePlan('python', 'court_f01.py', flat, 'app.py').argv, probePlan('python', 'court_f01.py').argv);
+  assert.equal(probeHint(flat, 'app.py'), '');
+
+  const mono = project({
+    'packages/a/pyproject.toml': '', 'packages/a/src/a/__init__.py': '', 'packages/b/src/b/x.py': '', 'tools/c/setup.py': '', 'tools/c/c/__init__.py': '',
+    'tests/src/no.py': '', 'examples/src/no.py': '', 'web/src/main.ts': '', 'src/__init__.py': '', 'src/own.py': '',
+  });
+  assert.deepEqual(pythonRoots(mono), ['packages/a/src', 'packages/b/src', 'tools/c'], 'src с __init__.py сам пакет');
+  assert.equal(pythonRoots(mono, 'packages/b/src/b/x.py')[0], 'packages/b/src', 'свой пакет раньше соседнего');
+  assert.ok(probePlan('python', 'court_f01.py', mono, 'tools/c/c/__init__.py').argv.includes('/work/tools/c:/work/packages/a/src:/work/packages/b/src'));
+  assert.match(probeHint(mono, 'packages/b/src/b/x.py'), /packages\/b\/src, packages\/a\/src/);
+
+  // Обход от корня не видит папок без __init__.py: их называем сами, а внутрь пакета второй раз не заходим.
+  const t = 'import unittest';
+  const argv = detectToolchain(project({ 'tests/test_a.py': t, 'tests/unit/__init__.py': '', 'tests/unit/test_b.py': t, 'pkg/__init__.py': '', 'pkg/test_c.py': t }))!.suite!.argv;
+  assert.deepEqual(argv.slice(argv.indexOf('discover')), ['discover', '.', 'tests']);
+});
+
+test('tsx и jsx: собираем компилятором проекта, а без него честно отказываемся', () => {
+  const react = { react: '^19.0.0', 'react-dom': '^19.0.0' };
+  const pkg = (devDependencies: object, dependencies: object = react) => project({ 'package.json': JSON.stringify({ dependencies, devDependencies }) });
+  const no = (f: Files) => detectToolchain(f, 'node')!.noJsx;
+  for (const dev of [{ esbuild: '1' }, { tsx: '4' }, { vite: '^8.0.0' }, { vitest: '^3.0.0' }, { typescript: '~5.4.2' }]) assert.equal(no(pkg(dev)), null, JSON.stringify(dev));
+  for (const dev of [{}, { typescript: '^7.0.0' }, { typescript: 'latest' }]) assert.match(no(pkg(dev))!, /нечем собрать/, JSON.stringify(dev));
+  assert.match(no(pkg({ vite: '8' }, { 'solid-js': '1' }))!, /React или Preact/);
+  assert.match(no(pkg({ vite: '8', x: 'git+https://x/y' }))!, /не устанавливались/);
+
+  const f = pkg({ vite: '8' });
+  const plan = probePlan('node', 'court_f01.test.mjs', f, 'src/Cart.tsx');
+  assert.equal(plan.argv[1], '--import');
+  assert.ok(plan.argv.join(' ').length < 20_000, 'команда должна влезать в предел Windows');
+  // Обычному коду зависимости проекта по-прежнему не нужны.
+  assert.deepEqual(probePlan('node', 'court_f01.test.mjs', f, 'src/cart.ts'), probePlan('node', 'court_f01.test.mjs'));
+  assert.equal(probeHint(f, 'src/cart.ts'), '');
+  assert.match(probeHint(f, 'src/Cart.tsx'), /renderToStaticMarkup из react-dom\/server/);
+  assert.match(probeHint(pkg({ vite: '8' }, { react: '19' }), 'src/Cart.tsx'), /Отрисовать компонент нечем/);
+});
+
+test('нет браузера — сбой среды, даже если его поймал doesNotThrow с меткой', () => {
+  const xml = (why: string) => Buffer.from(`<testcase name="a" classname="test"><failure message="Got unwanted exception: COURT F01: x">AssertionError [ERR_ASSERTION]: Got unwanted exception: COURT F01: x Actual message: ${why}</failure></testcase>`);
+  const run = (about: string, why: string) => classifyRun(probePlan('node', 'court_f01.test.mjs', new Map(), about),
+    { trouble: null, detail: '', code: 1, log: '', ms: 1, out: new Map([['report.xml', xml(why)]]) }).outcome;
+  assert.equal(run('a.tsx', 'window is not defined'), 'COLLECTION_ERROR');
+  assert.equal(run('a.tsx', 'Cannot read properties of undefined'), 'ASSERTION_FAILED');
+  assert.equal(run('a.ts', 'window is not defined'), 'ASSERTION_FAILED');
 });
 
 test('node:test: сотни тестовых файлов не удлиняют команду', () => {

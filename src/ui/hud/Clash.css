@@ -48,6 +48,8 @@
 .clash__band--top > span { clip-path: polygon(0 0, 100% 0, 100% 36%, 0 62%); }
 .clash__band--low::before { clip-path: polygon(0 63.500%, 100% 37.500%, 100% 100%, 0 100%); }
 .clash__band--low > span { clip-path: polygon(0 65%, 100% 39%, 100% 100%, 0 100%); }
+/* Кричит один: взгляд того, кому возразили, уходит в тень */
+.clash__band--top > span::after { content: ''; position: absolute; inset: 0; background: rgb(20 52 104); mix-blend-mode: multiply; opacity: 0.82; }
 .clash__band--top { animation: clash-top var(--life) both; }
 .clash__band--low { animation: clash-low var(--life) both; }
 @keyframes clash-top {
@@ -69,13 +71,17 @@
   88% { scale: 1.03; opacity: 1; animation-timing-function: var(--ease-in); } 100% { scale: 1.1 0; opacity: 1; }
 }
 .clash__slab { position: absolute; inset: 10% 0 6%; width: 100%; height: 84%; overflow: visible; }
-.clash__splat { width: 34cqw; height: 34cqw; }
-.clash__splat--a { left: 6cqw; top: -13cqw; }
-.clash__splat--b { left: 20cqw; top: 5cqw; }
+/* Возглас цвета возразившего, буквы тушью */
+.clash__cry { --hot: #ff1c86; }
+.clash__cry--codex { --hot: var(--akira); }
+.clash__cry--agy { --hot: var(--iris); }
+.clash__plate { fill: var(--hot); stroke: var(--ink); }
 .clash__word { position: absolute; inset: 10% 5% 8% 9%; display: flex; align-items: center; justify-content: center; color: var(--ink); font: italic 900 9.1cqw / 1 var(--font-display); text-transform: uppercase; }
 .clash__word b { display: block; transform: scaleY(1.62) skewX(-4deg); -webkit-text-stroke: 0.012em currentColor; animation: clash-letter calc(var(--life) * 0.3) var(--ease-snap) calc(var(--life) * 0.12 + var(--i) * 9ms) backwards; }
 @keyframes clash-letter { from { translate: 0 calc((var(--i) - 5) * 1.1cqh); rotate: calc((var(--i) - 5) * 3deg); } }
 
-/* Мягкий режим: без лучей и без белых кромок, вход короче по размаху */
+/* Мягкий режим: без белых кромок и без большого яркого пятна */
 [data-soft] .clash__wedge::before { background: var(--ink); }
-[data-soft] .clash__splat { display: none; }
+[data-soft] .clash__plate { fill: var(--ink); stroke: var(--hot); }
+[data-soft] .clash__band--low > span { filter: brightness(0.55); }
+[data-soft] .clash__word { color: var(--hot); }

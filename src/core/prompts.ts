@@ -12,7 +12,6 @@ const obj = (properties: Record<string, Schema>): Schema =>
   ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 
 export const FINDINGS = obj({
-  summary: str,
   findings: arr(obj({
     title: str, speech: str, file: str, line: { type: 'integer' }, quote: str, trigger: str, expected: str,
     expected_source: str, observed: str, consequence: str, falsifier: str, severity: oneOf('high', 'medium', 'low'),
@@ -136,10 +135,13 @@ const TEST_RULES: Record<Runtime, (id: string) => string> = {
   node: (id) => `Файл court_${id.toLowerCase()}.test.mjs на node:test и node:assert/strict, лежит в корне проекта. Импортируй код проекта относительным путём с расширением. Node 24 сам исполняет файлы .ts без сложного синтаксиса.`,
 };
 
-export function testPrompt(p: ProviderId, claims: readonly { claim: Claim; runtime: Runtime }[]): string {
+/** hint — особенности этого проекта. Без него текст прежний: на него уже могли ответить. */
+const format = (id: string, runtime: Runtime, hint?: string) => `Формат: ${TEST_RULES[runtime](id)}${hint ? ` ${hint}` : ''}`;
+
+export function testPrompt(p: ProviderId, claims: readonly { claim: Claim; runtime: Runtime; hint?: string }[]): string {
   return `Нужны опыты, которые честно решат, верны ли обвинения против кода в текущей папке. Опыт может и оправдать код.
 
-${claims.map(({ claim, runtime }) => `${facts(claim)}\nФормат: ${TEST_RULES[runtime](claim.id)}`).join('\n\n')}
+${claims.map(({ claim, runtime, hint }) => `${facts(claim)}\n${format(claim.id, runtime, hint)}`).join('\n\n')}
 
 Требования к каждому опыту:
 - вызывает настоящий код проекта, а не его копию или пересказ; подменять можно только внешние границы: сеть, время, диск, чужой сервис;
@@ -154,10 +156,10 @@ ${claims.map(({ claim, runtime }) => `${facts(claim)}\nФормат: ${TEST_RULE
 ${rules(p)}`;
 }
 
-export function repairTestPrompt(p: ProviderId, items: readonly { claim: Claim; runtime: Runtime; code: string; problem: string }[]): string {
+export function repairTestPrompt(p: ProviderId, items: readonly { claim: Claim; runtime: Runtime; hint?: string; code: string; problem: string }[]): string {
   return `Опыт не удалось провести: сбой в самом тесте или в его подготовке. Исправь тесты, не меняя того, что они доказывают, и не подгоняя результат.
 
-${items.map((i) => `${facts(i.claim)}\nФормат: ${TEST_RULES[i.runtime](i.claim.id)}\n<test>\n${i.code}\n</test>\n<problem>\n${i.problem}\n</problem>`).join('\n\n')}
+${items.map((i) => `${facts(i.claim)}\n${format(i.claim.id, i.runtime, i.hint)}\n<test>\n${i.code}\n</test>\n<problem>\n${i.problem}\n</problem>`).join('\n\n')}
 
 Прежние требования в силе: настоящий код проекта, проверка ожидаемого поведения, метка «COURT <id>: ожидалось X, получено Y» только в решающей проверке, строки COURT_STEP, без сети и сторонних библиотек. Если честный опыт невозможен, верни possible=false.
 

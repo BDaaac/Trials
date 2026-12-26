@@ -90,7 +90,7 @@ function useRootSettings() {
 function useBackKey(route: Route) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || (e.target instanceof HTMLSelectElement && e.target.matches(':open'))) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || (e.target instanceof Element && e.target.closest('select:open'))) return;
       e.preventDefault();
       if (!closeTop() && route !== 'title') act.goBack();
     };

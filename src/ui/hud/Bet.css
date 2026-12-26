@@ -21,10 +21,13 @@
 .bet--wide .bet__title { max-width: 7em; }
 .bet--wide .bet__note { grid-column: 1 / -1; }
 
-/* В дуэли по краям лица: билет стоит внизу, между спорящими */
+/* В дуэли по краям лица: две кнопки стоят внизу, между спорящими, и только пока ставку принимают */
 .hud__top:has(> .hud__right > .soft > .bet--duel) { position: relative; }
-.bet--duel { position: absolute; left: 30cqw; bottom: calc(26 * var(--u)); }
+.bet--duel { position: absolute; left: 30cqw; bottom: calc(18 * var(--u)); width: 28cqw; padding-block: calc(5 * var(--u)); border: 0; background: rgb(8 9 13 / 0.86); box-shadow: none; }
 .bet--duel.bet--left { left: 42cqw; }
+.bet--duel .bet__title { font-size: 1rem; color: var(--muted-ink); }
+.bet--duel .bet__pick { min-height: max(32px, calc(32 * var(--u))); font-size: 1.05rem; }
+.bet--duel .bet__note { display: none; }
 
 /* Итог ставки: слева, печать вердикта справа */
 .bet--result { position: absolute; left: calc(24 * var(--u)); top: calc(130 * var(--u) * min(var(--text), 1.12)); width: min(calc(330 * var(--u) * min(var(--text), 1.2)), 24cqw); border-style: solid; border-color: var(--r); animation-delay: 500ms !important; }

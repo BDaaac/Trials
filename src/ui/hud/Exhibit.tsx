@@ -1,6 +1,6 @@
 import { CAST, type ClaimView, type Line, type RunView } from '../../shared/view.ts';
 import { Kin, StatusMark } from '../kit/index.ts';
-import { neverRan } from './exhibits.ts';
+import { heldOf, neverRan, toldOf } from './exhibits.ts';
 import { Lamps } from './Lamps.tsx';
 import './Exhibit.css';
 
@@ -10,6 +10,8 @@ const PATCH = { proposed: { tone: 'wait', text: 'ждёт проверки' }, v
 /** Табло опыта: пока он идёт, последние шаги, потом исход. Числа только из журнала. */
 function Trial({ run, steps }: { run: RunView; steps: ClaimView['steps'] }) {
   const passed = run.outcome === 'PASSED';
+  const told = toldOf(run);
+  const [held, all] = heldOf(run);
   return (
     <section className="trial" aria-label={PHASE[run.phase]}>
       <h2 className="trial__title"><Kin>{PHASE[run.phase]}</Kin></h2>
@@ -23,7 +25,7 @@ function Trial({ run, steps }: { run: RunView; steps: ClaimView['steps'] }) {
       <p className="trial__out">
         {run.running ? <StatusMark tone="wait">Опыт идёт</StatusMark>
           : neverRan(run) ? <><StatusMark tone="off">Опыт не состоялся</StatusMark>{run.detail && <code>{run.detail.trim()}</code>}</>
-          : <StatusMark tone={passed ? 'ok' : 'bad'}>{passed ? 'Пройдено' : 'Не пройдено'}: {run.passed} из {run.total}</StatusMark>}
+          : <StatusMark tone={passed ? 'ok' : 'bad'}>{told?.word ?? (passed ? 'Пройдено' : 'Не пройдено')}: {told ? `верно ${held} из ${all}` : `${run.passed} из ${run.total}`}</StatusMark>}
       </p>
       <Lamps run={run} />
     </section>

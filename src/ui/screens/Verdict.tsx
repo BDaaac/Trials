@@ -5,7 +5,8 @@ import {
   type BackdropTone, type Slab, type StampKind,
 } from '../kit/index.ts';
 import { ArtBack } from '../art/ArtBack.tsx';
-import { claimArt, heroArt, sceneArt } from '../art/pick.ts';
+import { ART } from '../art/manifest.ts';
+import { claimArt, fixedArt, heroArt } from '../art/pick.ts';
 import { act, useApp } from '../store.ts';
 import { savePatch, saveReport, useArtifact, useProof } from './proof/data.ts';
 import { openEvidence, useHoldPlayback } from './proof/nav.ts';
@@ -93,9 +94,11 @@ export default function Verdict() {
   useHoldPlayback();
   const look: Look = claim ? claimStamp(claim) : 'NONE';
   const l = LOOK[look];
-  const art = (look === 'FIXED' && sceneArt(id, 'patch-verified')) || claimArt(view, claim);
+  const art = (look === 'FIXED' && fixedArt(id, claim?.patch?.author)) || claimArt(view, claim);
+  // Лист закрывает правую часть: приближаем настолько, чтобы лицо дошло до открытой слева полосы
+  const zoom = Math.max(1.15, 0.8 / (1 - (art && ART[art]?.focus?.[0] || 0)));
   return (
-    <Screen label={claim ? `Вердикт: ${claim.title}` : 'Вердикт'} className={`vd vd--${look.toLowerCase()}`} backdrop={<ArtBack path={art} at={[0.2, 0.4]} zoom={1.15} fallback={<Backdrop key={l.tone} tone={l.tone} seed={15} focus={[430, 620]} splats={8} />} />}>
+    <Screen label={claim ? `Вердикт: ${claim.title}` : 'Вердикт'} className={`vd vd--${look.toLowerCase()}`} backdrop={<ArtBack path={art} at={[0.2, 0.4]} zoom={zoom} fallback={<Backdrop key={l.tone} tone={l.tone} seed={15} focus={[430, 620]} splats={8} />} />}>
       <Stage look={look} view={view} claim={claim} id={id} drawn={!!art} />
       <div className="vd-desk">
         {claim && <ClaimTabs claims={view.claims} value={claim} onPick={(c) => act.go('verdict', { claimId: c.id })} className="vd-desk__tabs" />}

@@ -5,16 +5,16 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, w
 import { createHash, randomBytes } from 'node:crypto';
 import { dirname, extname, join } from 'node:path';
 import { finderOf, type CaseRequest } from '../shared/api.ts';
-import { probeName, runtimeOf } from '../shared/languages.ts';
+import { isJsx, probeName, runtimeOf } from '../shared/languages.ts';
 import { CAST } from '../shared/view.ts';
-import type { AttemptOutcome, AttemptState, FailureKind } from './adapters.ts';
+import { LOST_FORM, type AttemptOutcome, type AttemptState, type FailureKind } from './adapters.ts';
 import type { Agents, AskSpec } from './agents.ts';
 import { applyEdits, buildDocket, foundBy, isProtected, locateQuote, type Claim, type Docket, type Edit, type Finding } from './claims.ts';
 import type { EventDraft, ProviderId } from './events.ts';
 import type { Journal } from './journal.ts';
 import { characterNote } from './characters.ts';
 import * as P from './prompts.ts';
-import { detectToolchain, digestOf, failedAsClaimed, prepareImage, probePlan, reachesProject, runTests, type Files, type SuitePlan, type TestRun } from './runners.ts';
+import { detectToolchain, digestOf, failedAsClaimed, prepareImage, probeHint, probePlan, reachesProject, runTests, type Files, type SuitePlan, type TestRun } from './runners.ts';
 import type { Runtime, Sandbox } from './sandbox.ts';
 import { coveredBy, createSnapshot, currentBase, filesInScope, makePatch, scopeDiff, type Snapshot } from './snapshot.ts';
 import { ruleOnClaim, ruleOnPatch, type Experiment, type RunOutcome } from './verdict.ts';
@@ -24,6 +24,7 @@ export type CaseEnd = 'done' | 'paused' | 'stopped';
 
 const REPEATS = 3;
 const MINUTE = 60_000;
+const NO_LANGUAGE = 'Опыты для этого языка пока не поддерживаются.';
 
 /** Прерывает ход дела. Событие пишет run(), когда вся начатая работа уже закончена. */
 class Halt extends Error {
@@ -109,6 +110,8 @@ export class CaseRun {
   /** Дело начато прежней версией: оплаченные ответы и состав допроса остаются прежними. */
   #legacy = false;
   #images = new Map<Runtime, Promise<string | null>>();
+  /** Почему образ получился без зависимостей проекта. */
+  #bare = new Map<Runtime, string>();
 
   constructor(o: CaseOptions) {
     this.#o = o;
@@ -220,6 +223,15 @@ export class CaseRun {
     // Каждая неудача, уже записанная в журнал, требует своего разрешения: одно не оплачивает два запроса.
     for (let end; (end = this.journal.events.findLast((e) => e.key === `end:${id}-${n}` || e.key === `bad:${id}-${n}`)) && !end.data.ok; n++) {
       const kind = end.data.kind as FailureKind;
+      // Прежняя версия не разобрала ответ, но он оплачен и лежит на диске.
+      if (kind === 'FAILED' && String(end.data.detail).includes(LOST_FORM)) {
+        const old = await this.#o.agents.recover({ provider, prompt, schema, requireReading, dir: join(base, String(n)), snapshotDir: this.#snapshot.dir, files: this.#snapshot.files, timeoutMs: 0, onProgress() {} });
+        if (old?.outcome.ok && !P.misfit(schema, old.outcome.output)) {
+          writeAtomic(answer, JSON.stringify(old.outcome.output));
+          this.#finished(`${id}-${n}`, provider, old.outcome, old.state, 'saved');
+          return old.outcome.output as T;
+        }
+      }
       if (!this.#mayRetry(provider, end.seq, kind)) throw new Unavailable(provider, kind);
     }
     if (!existsSync(join(base, 'question'))) writeAtomic(join(base, 'question'), hash);
@@ -230,7 +242,7 @@ export class CaseRun {
       return {
         // Характер не входит в отпечаток вопроса: правка файла не отменяет оплаченный ответ.
         attemptId, provider, prompt: prompt + characterNote(this.#o.characters, provider, schema === P.RELEVANCE ? 'reason' : 'speech'), schema, requireReading, dir: join(base, String(n)), snapshotDir: this.#snapshot.dir,
-        files: this.#snapshot.files, timeoutMs: (requireReading ? 20 : 12) * MINUTE,
+        files: this.#snapshot.files, timeoutMs: (requireReading ? 20 : 12) * MINUTE, model: this.#o.request.models?.[provider],
         onProgress: (s) => {
           const text = `${s.activity ?? 'изучает материалы'}`;
           if (text === lastActivity || Date.now() - lastAt < 1200) return;
@@ -263,14 +275,14 @@ export class CaseRun {
     return outcome.output as T;
   }
 
-  #finished(attemptId: string, provider: ProviderId, outcome: { ok: boolean; kind?: string; detail?: string }, state: AttemptState | null): void {
+  #finished(attemptId: string, provider: ProviderId, outcome: { ok: boolean; kind?: string; detail?: string }, state: AttemptState | null, as?: 'saved'): void {
     // bad: прежняя версия записала эту попытку удачной, а ответ оказался не по схеме.
-    const key = !outcome.ok && this.#keys.has(`end:${attemptId}`) ? `bad:${attemptId}` : `end:${attemptId}`;
+    const key = as ? `${as}:${attemptId}` : !outcome.ok && this.#keys.has(`end:${attemptId}`) ? `bad:${attemptId}` : `end:${attemptId}`;
     this.#emit({
       actor: provider, type: 'ATTEMPT_FINISHED', attemptId, key,
       data: {
         ok: outcome.ok, ...(outcome.ok ? {} : { kind: outcome.kind, detail: short(outcome.detail ?? '') }),
-        filesRead: state?.filesRead.size ?? 0, ...(state?.usage ? { usage: { ...state.usage } } : {}),
+        filesRead: state?.filesRead.size ?? 0, ...(state?.usage ? { usage: { ...state.usage } } : {}), ...(state?.model ? { model: state.model } : {}),
       },
     });
     if (state?.quota.length) {
@@ -361,9 +373,10 @@ export class CaseRun {
     const { request: r } = this.#o;
     const metaFile = join(this.dir, 'snapshot.json');
     const finder = finderOf(r);
+    const models = Object.fromEntries(this.#team.flatMap((p) => (r.models?.[p] ? [[p, r.models[p]]] : [])));
     this.#emit({
       actor: 'court', type: 'CASE_OPENED', key: 'open',
-      data: { project: this.#o.project, branch: r.ref, providers: this.#team, mode: r.mode, scope: r.scope.kind, ...(finder ? { finder } : {}) },
+      data: { project: this.#o.project, branch: r.ref, providers: this.#team, mode: r.mode, scope: r.scope.kind, ...(finder ? { finder } : {}), ...(Object.keys(models).length ? { models } : {}) },
     });
     let snap = readJson<Snapshot & { inScope: string[] }>(metaFile);
     if (!snap) {
@@ -559,10 +572,16 @@ export class CaseRun {
   async #makeImage(runtime: Runtime): Promise<string | null> {
     const { lab, request } = this.#o;
     if (this.#noSandbox) return null;
-    const { image, notes } = await prepareImage(lab, this.#files, runtime, request.allowDeps, this.#runName('deps'), this.#abort.signal);
+    const { image, notes, failed } = await prepareImage(lab, this.#files, runtime, request.allowDeps, this.#runName('deps'), this.#abort.signal);
     this.#check();
     for (const n of notes) this.#note(n.text, `${n.key}:${runtime}`);
+    if (failed) this.#bare.set(runtime, failed);
     return image;
+  }
+
+  /** Почему опыт с этим файлом невозможен даже в готовой среде. .tsx и .jsx собирает компилятор из зависимостей проекта. */
+  #unfit(file: string): string | null {
+    return isJsx(file) ? detectToolchain(this.#files, 'node')!.noJsx ?? this.#bare.get('node') ?? null : null;
   }
 
   #runName = (id: string) => `${this.journal.caseId}-${id}-${randomBytes(3).toString('hex')}`.replace(/[^\w-]/g, '-').toLowerCase();
@@ -608,7 +627,7 @@ export class CaseRun {
 
   async #experiments(claims: readonly Claim[], conceded: ReadonlySet<string>): Promise<Map<Claim, ClaimResult>> {
     const results = new Map<Claim, ClaimResult>();
-    const probes: { claim: Claim; runtime: Runtime }[] = [];
+    const probes: { claim: Claim; runtime: Runtime; hint?: string }[] = [];
     // Объявленный вердикт остаётся в силе: новые правила не пересматривают его и не тратят на него запросы.
     const ruled = (c: Claim) => this.journal.events.find((e) => e.key === `verdict:${c.id}`);
     const rule = (claim: Claim, experiments: Experiment[], why: string[], result: Omit<ClaimResult, 'status'>, blocked = false) => {
@@ -625,8 +644,10 @@ export class CaseRun {
       const runtime = runtimeOf(claim.file);
       if (conceded.has(claim.id)) rule(claim, [], ['Автор снял обвинение после возражения.'], none);
       else if (this.#noSandbox) rule(claim, [], [this.#noSandbox], none, true);
-      else if (!runtime) rule(claim, [], ['Опыты для этого языка пока не поддерживаются.'], none, true);
+      // Прежняя версия уже отказала этому файлу. Состав вопроса об опытах не меняем: на него могли ответить.
+      else if (!runtime || (ruled(claim)?.data.reasons as string[] | undefined)?.includes(NO_LANGUAGE)) rule(claim, [], [NO_LANGUAGE], none, true);
       else if (!(await this.#image(runtime))) rule(claim, [], ['Нет изолированной среды для этого языка.'], none, true);
+      else if (this.#unfit(claim.file)) rule(claim, [], [this.#unfit(claim.file)!], none, true);
       else probes.push({ claim, runtime });
     }
     if (!probes.length) return results;
@@ -635,6 +656,10 @@ export class CaseRun {
     // Режим «Один ищет»: искавший и авторы опыта его не рецензируют.
     const finder = finderOf(this.#o.request) ? claims[0]!.author : null;
     const asked = (p: ProviderId) => P.testPrompt(p, probes);
+    // Дело прежней версии: на вопрос без подсказок о проекте уже ответили, второй раз за него не платим.
+    if (!this.#team.some((p) => existsSync(join(this.#slot('repro', p, asked(p)).base, 'question')))) {
+      for (const x of probes) x.hint = probeHint(this.#files, x.claim.file);
+    }
     const authors: ProviderId[] = finder ? this.#testers(finder, asked) : ['agy', 'codex', 'claude'];
     const first = await this.#delegate<{ tests: TestDraft[] }>(authors, 'repro', 'repro', asked, P.TESTS);
     if (!first) throw new Error('Некому подготовить опыт.');
@@ -680,7 +705,7 @@ export class CaseRun {
     if (toFix.length) {
       toFix.forEach(({ probe }) => this.#note(`Опыт по улике ${probe.claim.evidence} не удался из-за самого теста. Тест исправляется.`, `fix:${probe.claim.id}`, probe.claim.id));
       const second = await this.#delegate<{ tests: TestDraft[] }>([first.by, ...authors.filter((a) => a !== first.by)], 'repro-fix', 'repro',
-        (p) => P.repairTestPrompt(p, toFix.map((t) => ({ claim: t.probe.claim, runtime: t.probe.runtime, code: t.probe.code, problem: t.problem }))), P.TESTS);
+        (p) => P.repairTestPrompt(p, toFix.map((t) => ({ claim: t.probe.claim, runtime: t.probe.runtime, hint: probes.find((x) => x.claim === t.probe.claim)?.hint, code: t.probe.code, problem: t.problem }))), P.TESTS);
       for (const { probe } of toFix) {
         const next = make(second?.answer.tests.find((t) => t.claim === probe.claim.id), probe.claim, probe.runtime, 2, [first.by, second?.by ?? first.by]);
         const bad = next && !ruled(probe.claim) ? await pilot(next) : null;
@@ -739,7 +764,7 @@ export class CaseRun {
   async #shot(p: Probe, i: number, files: Files = this.#files, phase: 'before' | 'after' = 'before', patch = 1): Promise<TestRun> {
     const image = await this.#image(p.runtime);
     const id = phase === 'before' ? `${p.claim.id}-v${p.version}-before-${i}` : `${p.claim.id}-v${p.version}-p${patch}-after-${i}`;
-    return this.#execute(id, probePlan(p.runtime, p.file), image!, this.#withProbe(files, p), 60);
+    return this.#execute(id, probePlan(p.runtime, p.file, this.#files, p.claim.file), image!, this.#withProbe(files, p), 60);
   }
 
   /** Повторяет один и тот же опыт и пишет в журнал общий итог. */

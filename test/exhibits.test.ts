@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Actor, CourtEvent, EventType } from '../src/core/events.ts';
 import { buildView } from '../src/shared/view.ts';
-import { answeredTo, codeQuote, docketOf, lampsAgree, lampsOf, neverRan, quotesAt } from '../src/ui/hud/exhibits.ts';
+import { answeredTo, codeQuote, docketOf, lampsAgree, lampsOf, neverRan, quotesAt, toldOf } from '../src/ui/hud/exhibits.ts';
 import { betKey, betsOf, canBet, placeBet, scoreOf, sealBet, settle, withBet, type Bets } from '../src/ui/hud/wager.ts';
 
 const journal = (...rows: [Actor, EventType, Record<string, unknown>][]): CourtEvent[] => rows.map(([actor, type, data], i) =>
@@ -85,6 +85,21 @@ const TRIAL = journal(CLAIM, ['agy', 'CLAIM', { id: 'F02', title: 'Срез', sp
   ['runner', 'TEST_STARTED', { claim: 'F01', runId: 'r1', phase: 'before' }],
   ['runner', 'TEST_FINISHED', { claim: 'F01', runId: 'r1', phase: 'before', passed: 0, total: 1, outcome: 'ASSERTION_FAILED', repeats: ['ASSERTION_FAILED'] }],
   ['court', 'VERDICT', { claim: 'F01', status: 'CONFIRMED', text: 'Доказано.' }]);
+
+test('исход опыта назван однозначно и только по записанному', () => {
+  const told = (data: Record<string, unknown>) => {
+    const m = at(journal(CLAIM, ['runner', 'TEST_FINISHED', { claim: 'F01', runId: 'r', phase: 'before', passed: 0, total: 1, ...data }]), 2);
+    return toldOf(m.claim?.runs.at(-1));
+  };
+  const thrice = (o: string) => [o, o, o];
+  assert.deepEqual(told({ outcome: 'ASSERTION_FAILED', repeats: thrice('ASSERTION_FAILED'), expected: '500 рублей', actual: '1000 рублей' }),
+    { tone: 'broken', word: 'Сбой есть', detail: 'ждали 500 рублей, получили ', got: '1000 рублей' });
+  assert.equal(told({ outcome: 'ASSERTION_FAILED', repeats: thrice('ASSERTION_FAILED') })?.detail, 'верно 0 из 3', 'без чисел в журнале чисел нет');
+  assert.deepEqual(told({ passed: 1, outcome: 'PASSED', repeats: thrice('PASSED') }), { tone: 'held', word: 'Сбоя нет', detail: 'повторили 3 раза, всё верно' });
+  assert.equal(told({ passed: 1, outcome: 'PASSED', repeats: Array(11).fill('PASSED') })?.detail, 'повторили 11 раз, всё верно');
+  assert.equal(told({ outcome: 'TIMEOUT', repeats: thrice('TIMEOUT') }), null, 'не состоявшийся опыт ничего не доказал');
+  assert.equal(toldOf(undefined), null);
+});
 
 test('рейка идёт за показом и не подсказывает исход', () => {
   const states = (n: number) => docketOf(at(TRIAL, n).shown).map((i) => i.state).join();

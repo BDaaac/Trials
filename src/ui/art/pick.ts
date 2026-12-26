@@ -8,7 +8,7 @@ export const FILE: Record<ProviderId, string> = { claude: 'reina', codex: 'akira
 
 /** Рисунок и его варианты: reina-speak, reina-speak-b, reina-speak-c. Только те, что есть в списке. */
 export const family = (path: string, art: Gallery = ART): string[] =>
-  [path, ...[...'bcdefgh'].map((x) => `${path}-${x}`)].filter((p) => p in art);
+  [path, ...[...'bcdefghijklm'].map((x) => `${path}-${x}`)].filter((p) => p in art);
 
 /** Пронумерованная серия: archive-1, archive-2. */
 export const series = (path: string, art: Gallery = ART): string[] =>
@@ -84,6 +84,9 @@ export const verdictArt = (status: string | undefined, n = 0, art: Gallery = ART
   const name = status && VERDICT[status];
   return (name && sceneFamily(name, n, art)[0]) || null;
 };
+/** Исправленную ошибку показывает тот, кто её исправил. Нет автора — нет рисунка. */
+export const fixedArt = (caseId: string, by: ProviderId | undefined): string | null => (by ? sceneArt(caseId, `verdict-fixed-${by}`) : null);
+
 /** Рисунок решения по улике: соседние улики одного дела и соседние дела получают разные варианты. */
 export const claimArt = (view: Pick<CaseView, 'caseId' | 'claims'>, claim: CaseView['claims'][number] | null | undefined): string | null =>
   verdictArt(claim?.status, caseNo(view.caseId) + (claim ? view.claims.findIndex((c) => c.id === claim.id) : 0));

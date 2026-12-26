@@ -2,7 +2,7 @@ import { PROVIDERS } from '../../core/events.ts';
 import { CAST } from '../../shared/view.ts';
 import { CaseAction, Notice } from '../hud/CaseBar.tsx';
 import { Hud, NoCase } from '../hud/Hud.tsx';
-import { presence, topic, useMoment } from '../hud/moment.ts';
+import { brief, presence, topic, useCaseClock, useMoment } from '../hud/moment.ts';
 import { ArrowRightIcon, Button, CasePlate, Display, NamePlate, StatusMark } from '../kit/index.ts';
 import { act, useApp } from '../store.ts';
 import './Arena.css';
@@ -12,6 +12,7 @@ const HEAD = { running: 'Суд идёт', paused: 'Суд ждёт', stopped: '
 export default function Arena() {
   const { file } = useApp();
   const m = useMoment();
+  const time = useCaseClock(m.open ? m.now : m.shown, file?.events[0], m.status === 'running');
   if (!file) return <NoCase label="Общий план" />;
   // В эфире участники показаны как есть сейчас, в записи на месте показа
   const view = m.open ? m.now : m.shown;
@@ -22,12 +23,12 @@ export default function Arena() {
       <ul className="arena__cast" aria-label="Участники">
         {PROVIDERS.map((id) => {
           const p = view.providers[id];
-          const s = presence(p, closed);
+          const s = presence(p, closed, time);
           return (
             <li key={id} className={`arena__one arena__one--${id}`} aria-label={`${CAST[id].name}, ${CAST[id].cli}: ${s.text}`}>
               <NamePlate who={id} variant="tag" />
               <p className="arena__state">
-                <StatusMark tone={s.tone}>{s.text}</StatusMark>
+                <StatusMark tone={s.tone}>{p.state === 'working' ? brief(s.text) : s.text}</StatusMark>
                 {p.filesRead > 0 && <span>Прочитано файлов: {p.filesRead}</span>}
               </p>
             </li>

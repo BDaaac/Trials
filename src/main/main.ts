@@ -6,7 +6,7 @@ import {
   app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, Notification, protocol, session, Tray, utilityProcess, type UtilityProcess,
 } from 'electron';
 import type { CourtEvent, ProviderId } from '../core/events.ts';
-import { DEFAULT_SETTINGS, type Settings } from '../shared/api.ts';
+import { cleanModels, DEFAULT_SETTINGS, type Settings } from '../shared/api.ts';
 
 const ROOT = app.getAppPath();
 const UI = join(ROOT, 'dist/ui');
@@ -101,6 +101,7 @@ function saveSettings(s: Settings): void {
     const v = s[k as keyof Settings];
     return [k, typeof v === typeof d ? v : d];
   })) as unknown as Settings;
+  settings.models = cleanModels(settings.models);
   writeFileSync(`${settingsFile}.tmp`, JSON.stringify(settings, null, 2));
   renameSync(`${settingsFile}.tmp`, settingsFile);
 }

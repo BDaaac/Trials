@@ -1,4 +1,4 @@
-import type { ProviderId } from './events.ts';
+import { MISQUOTE, type ProviderId } from './events.ts';
 import type { Files } from './runners.ts';
 
 export interface Finding {
@@ -129,7 +129,7 @@ export function buildDocket(found: ReadonlyMap<ProviderId, readonly Finding[]>, 
       const src = files.get(file)?.toString('utf8');
       const at = src === undefined ? null : locateQuote(src, f.quote, f.line);
       if (!at) {
-        dropped.push({ provider, title: f.title, reason: src === undefined ? 'Файла нет в снимке.' : 'Процитированного кода нет в файле.' });
+        dropped.push({ provider, title: f.title, reason: src === undefined ? MISQUOTE.file : MISQUOTE.quote });
         continue;
       }
       const twin = merged.find((m) => m.file === file && sameBug(m, f, at, provider, src!.toLowerCase()));

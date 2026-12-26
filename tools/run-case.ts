@@ -1,5 +1,5 @@
 // Дело из командной строки, без окна. Тот же движок, что и в приложении.
-// node tools/run-case.ts <репозиторий> [--data папка] [--ref main] [--mode full|lead|fast] [--finder claude] [--providers claude,codex,agy]
+// node tools/run-case.ts <репозиторий> [--data папка] [--models claude=opus,agy=gemini-helium-high] [--ref main] [--mode full|lead|fast] [--finder claude] [--providers claude,codex,agy]
 //                        [--claims 3] [--against ветка] [--continue] [--resume номер]
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -33,6 +33,7 @@ else {
     repo: repo.root, ref: opt('ref', repo.branch ?? repo.head), scope: against ? { kind: 'changes', against } : { kind: 'project' },
     includeDirty: false, privatePaths: [], providers: opt('providers', 'claude,codex,agy').split(',') as ProviderId[],
     mode: opt('mode', 'full') as CaseMode, finder: (opt('finder', '') || undefined) as ProviderId | undefined, maxClaims: Number(opt('claims', '3')), allowDeps: true,
+    models: Object.fromEntries(opt('models', '').split(',').filter(Boolean).map((x) => x.split('='))),
     onUnavailable: args.includes('--continue') ? 'continue' : 'ask',
   });
 }

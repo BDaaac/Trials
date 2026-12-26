@@ -100,7 +100,7 @@ export function useCaseList() {
   return { next: last === undefined ? null : String(last + 1).padStart(3, '0'), running: list?.find((c) => c.status === 'running') ?? null };
 }
 
-export type Tab = 'area' | 'rules' | 'snapshot';
+export type Tab = 'area' | 'rules' | 'models' | 'snapshot';
 /** Почему суд нельзя начать, и где это исправить. */
 export interface Block { why: string; tab?: Tab; go?: 'providers' }
 

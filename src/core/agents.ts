@@ -14,6 +14,7 @@ export interface AskSpec {
   prompt: string;
   schema: object;
   timeoutMs: number;
+  model?: string;
   /** Ответ без чтения кода не принимается. */
   requireReading: boolean;
   onProgress: (s: AttemptState) => void;
@@ -57,7 +58,7 @@ export const liveAgents: Agents = {
     const run = startAttempt({
       exe, parser, dir: s.dir, cwd: s.snapshotDir, timeoutMs: s.timeoutMs, onProgress: () => s.onProgress(parser.state),
       invocation: adapter.invocation({
-        prompt: s.prompt, snapshotDir: s.snapshotDir, schema: s.schema, schemaFile, sessionId: randomUUID(), timeoutMs: s.timeoutMs,
+        prompt: s.prompt, snapshotDir: s.snapshotDir, schema: s.schema, schemaFile, sessionId: randomUUID(), timeoutMs: s.timeoutMs, model: s.model,
       }),
     });
     if (run.pid) writeFileSync(join(s.dir, 'pid'), String(run.pid));

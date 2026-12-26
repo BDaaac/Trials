@@ -53,6 +53,7 @@ export const PulseIcon = icon(<path d="M1 12h5l2-6 4 13 3.500-11 2 4H23" />);
 export const TimerIcon = icon(<><circle cx="12" cy="13.500" r="8.500" /><path d="M12 8.500v5l3.500 2M9 1.500h6" /></>);
 export const TrashIcon = icon(<path d="M3 6h18M9 6V2.500h6V6M5.500 6l1 16h11l1-16M10 10v8M14 10v8" />);
 export const EyeIcon = icon(<><path d="M1.500 12C6 5 18 5 22.500 12 18 19 6 19 1.500 12z" /><circle cx="12" cy="12" r="3" fill="currentColor" /></>);
+export const EyeOffIcon = icon(<><path d="M1.500 12C6 5 18 5 22.500 12 18 19 6 19 1.500 12z" /><path d="M4 21 20 3" strokeWidth="2.800" /></>);
 export const LinkIcon = icon(<path d="M6 12h12M14 3v5M10 3v5M6 8h12v5a6 6 0 0 1-12 0zM12 19v5" />);
 export const PeopleIcon = icon(<><circle cx="12" cy="6" r="3.500" /><path d="M5 21c0-5 3-8 7-8s7 3 7 8M4 11a2.500 2.500 0 1 1 1-4.800M20 11a2.500 2.500 0 1 0-1-4.800M1 18c0-2.500 1-4 2.500-4.500M23 18c0-2.500-1-4-2.500-4.500" /></>);
 export const DotsIcon = icon(<path d="M3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4z" />, true);

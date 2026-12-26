@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PROVIDERS, type ProviderId } from '../../core/events.ts';
 import type { CaseView, Line, Pose } from '../../shared/view.ts';
 import { Fit } from '../art/ArtBack.tsx';
+import { EvidenceNo } from '../art/SceneCut.tsx';
 import { ART } from '../art/manifest.ts';
 import { eyesArt, heroArt } from '../art/pick.ts';
-import { Backdrop, Hero, Splat, useReducedMotion } from '../kit/index.ts';
+import { Backdrop, Hero, useReducedMotion } from '../kit/index.ts';
 import { isProvider } from './moment.ts';
 import './Clash.css';
 
@@ -46,7 +47,7 @@ function Face({ who, art, side }: { who: ProviderId; art: string; side: 'left' |
  * Два лица клиньями и возглас по диагонали. Время жизни задаёт CSS-анимация clash-life:
  * отдельного таймера нет, и врезка не может пережить собственное движение.
  */
-export function Clash({ line, against, view, onEnd }: { line: Line; against: ProviderId | null; view: CaseView; onEnd: () => void }) {
+export function Clash({ line, against, view, evidence, onEnd }: { line: Line; against: ProviderId | null; view: CaseView; evidence: string | null; onEnd: () => void }) {
   if (!isProvider(line.actor)) return null;
   const by = line.actor;
   const art = (who: ProviderId, pose: Pose) => heroArt(view, who, pose, line.seq);
@@ -64,12 +65,11 @@ export function Clash({ line, against, view, onEnd }: { line: Line; against: Pro
       {against && <div className={`clash__wedge clash__wedge--left clash__wedge--${against}`}><span><Face who={against} art={art(against, 'speak')} side="left" /></span></div>}
       <div className={`clash__wedge clash__wedge--right clash__wedge--${by}`}><span><Face who={by} art={art(by, 'object')} side="right" /></span></div>
       </>}
-      <div className="clash__cry">
-        <Splat seed={12} angle={-20} density={1.2} color="var(--yellow)" className="clash__splat clash__splat--a" />
-        <Splat seed={31} angle={-24} density={1.3} className="clash__splat clash__splat--b" />
+      <EvidenceNo n={evidence} />
+      <div className={`clash__cry clash__cry--${by}`}>
         <svg className="clash__slab" viewBox="0 0 900 300" preserveAspectRatio="none">
           <path d="M22 292 44 214 0 226 62 96 38 104 92 30 74 26 900 0 872 58 894 52 836 176 858 170 812 250Z" fill="var(--ink)" transform="translate(16 14)" />
-          <path d="M22 292 44 214 0 226 62 96 38 104 92 30 74 26 900 0 872 58 894 52 836 176 858 170 812 250Z" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="7" vectorEffect="non-scaling-stroke" />
+          <path d="M22 292 44 214 0 226 62 96 38 104 92 30 74 26 900 0 872 58 894 52 836 176 858 170 812 250Z" className="clash__plate" strokeWidth="7" vectorEffect="non-scaling-stroke" />
         </svg>
         <p className="clash__word">{[...'Возражение!'].map((c, i) => <b key={i} style={{ '--i': i } as CSSProperties}>{c}</b>)}</p>
       </div>

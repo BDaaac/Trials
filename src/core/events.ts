@@ -47,6 +47,10 @@ export type EventType =
   | 'RETRY_APPROVED'
   | 'PROVIDER_WAIVED';
 
+/** Причины, по которым находку не допустили из-за неточной ссылки на код. */
+export const MISQUOTE = { file: 'Файла нет в снимке.', quote: 'Процитированного кода нет в файле.' } as const;
+export const isMisquote = (e: CourtEvent): boolean => e.type === 'CLAIM_DROPPED' && (e.data.reason === MISQUOTE.file || e.data.reason === MISQUOTE.quote);
+
 export interface CourtEvent {
   caseId: string;
   seq: number;

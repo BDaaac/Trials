@@ -208,7 +208,7 @@ export class Cast {
       const name = FILE[id];
       const pose = cue.poses[id];
       a.want = [...new Set([cue.art?.[id] ?? `${name}-${pose}`, `${name}-${pose}`, `${name}-idle`])];
-      const quiet = cue.shot === 'arena' || cue.shot === 'gavel' ? 1 : 0.62;
+      const quiet = cue.shot === 'arena' || cue.shot === 'gavel' ? 1 : cue.shot === 'duel' ? 0.2 : 0.62;
       a.litTo = speaking || cue.speaker === null || cue.speaker === 'court' || cue.speaker === 'runner' ? 1 : quiet;
       a.flipTo = this.#side(cue, id);
     }

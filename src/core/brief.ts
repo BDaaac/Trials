@@ -1,5 +1,5 @@
 // Задание для ИИ-помощника пользователя. Только доказанное опытом, материалы дела отделены от указаний.
-import { probeName, runtimeOf } from '../shared/languages.ts';
+import { isJsx, probeName, runtimeOf } from '../shared/languages.ts';
 import { actorName, type CaseView, type ClaimView } from '../shared/view.ts';
 
 export interface BriefInput {
@@ -48,6 +48,7 @@ export function fixBrief({ view: v, claim: c, test, patch }: BriefInput): string
     ...(good ? [`В блоке «проверенный патч» есть готовое исправление. На копии проекта с ним опыт прошёл${suite?.outcome === 'PASSED' && suite.total ? `, тесты проекта тоже (${suite.passed} из ${suite.total})` : ''}. Возьми его за основу, если код прежний.`] : []),
     !test ? 'Текст теста в деле не сохранился: напиши свой, который падает до исправления и проходит после.'
       : v.demo || !probe ? 'Проверь исправление тестом из блока «тест»: до исправления он падает, после должен пройти.'
+        : isJsx(c.file) ? 'Тест из блока «тест» запускали со сборкой JSX, обычный node --test его не откроет: перенеси его в тесты проекта. До исправления он падает, после должен пройти. Потом запусти обычные тесты проекта.'
         : `Сохрани тест в корень проекта как ${probe} и запусти: ${runtime === 'python' ? `python -m unittest ${probe.replace(/\.py$/, '')}` : `node --test ${probe}`}. До исправления он падает, после должен пройти. Потом запусти обычные тесты проекта.`,
     'Коротко и простыми словами расскажи, что изменил.',
   ];

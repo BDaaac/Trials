@@ -1,7 +1,7 @@
 {
   "name": "the-court",
   "productName": "THE COURT",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Автономная проверка кода в формате судебного заседания",
   "type": "module",

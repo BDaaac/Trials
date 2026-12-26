@@ -1,6 +1,7 @@
 // Слова ворона. Он программа, а не ИИ, поэтому фразы заданы заранее. Характер описан в resources/characters/raven.md.
 // Фраза не утверждает больше, чем записано в журнале.
 import type { FactStatus } from '../core/events.ts';
+import type { CaseView } from './view.ts';
 
 export const RAVEN_STAGE: Record<string, string> = {
   investigate: 'Читайте код. Выводы потом.',
@@ -32,3 +33,25 @@ export const RAVEN = {
   stopped: 'Проверка остановлена. Дело полежит у меня.',
   closed: 'Заседание закрыто. Молоток отдыхает.',
 } as const;
+
+/** Пока участники молчат. О чём они думают, ворон не знает и не говорит. */
+export const RAVEN_WAIT = {
+  first: 'Первая работа сдана. Вскрою, когда сдадут все.',
+  lull: [
+    'Тихо. Торопить следствие не стану.', 'Новых файлов не берут. Подождём.', 'Молчание к делу не подшиваю.', 'Сижу. Смазываю шестерёнки.',
+    'Долго. Спешка ещё ни одного дела не украсила.', 'Молоток подождёт. Он железный.', 'Скрипит не дверь. Это я.', 'Часы идут. Я тоже на заводе.',
+  ],
+} as const;
+
+/** Этапы, где суд ждёт всех сразу. */
+const TOGETHER = ['investigate', 'cross', 'rebuttal'];
+
+/** Строка ворона под участниками: пауза, первая сданная работа, итог тестов проекта или начало этапа. */
+export function ravenWaits(view: Pick<CaseView, 'stage' | 'providers' | 'suite' | 'claims'>, watch: { lull: boolean; pause: number } | null): string {
+  if (watch?.lull) return RAVEN_WAIT.lull[watch.pause % RAVEN_WAIT.lull.length]!;
+  if (TOGETHER.includes(view.stage) && Object.values(view.providers).some((p) => p.state === 'done' && p.stage === view.stage)) return RAVEN_WAIT.first;
+  const suite = view.stage === 'investigate' ? view.suite.at(-1) : undefined;
+  if (suite && !suite.running && suite.total > 0)
+    return `Тесты проекта: ${suite.passed} из ${suite.total}. ${suite.passed === suite.total ? 'Это ещё не оправдание.' : suite.outcome === 'ASSERTION_FAILED' ? 'Запомним.' : ''}`.trim();
+  return RAVEN_STAGE[view.stage] ?? 'Жду.';
+}

@@ -1,19 +1,17 @@
 /* Пульт: чёрная полоса во всю ширину, над ней шкала дела вместо белой линии эталона */
-.deck { position: relative; z-index: 4; background: url('../style/tx/hatch-light.svg') 0 0 / calc(180 * var(--u)) var(--ink); background-blend-mode: soft-light; color: var(--white); }
+.deck { position: relative; z-index: 4; color: var(--white); }
+.deck::before { content: ''; position: absolute; z-index: -1; inset: 0; background: url('../style/tx/hatch-light.svg') 0 0 / calc(180 * var(--u)) var(--ink); background-blend-mode: soft-light; }
 .deck__row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)) calc(14 * var(--u)); padding: calc(3 * var(--u)) calc(30 * var(--u)) calc(9 * var(--u)) calc(38 * var(--u)); }
 
 /* Шкала */
 .track { --pad: calc(40 * var(--u)); position: relative; height: calc(30 * var(--u)); margin-top: calc(-8 * var(--u)); }
 .track__rail { position: absolute; left: 0; right: 0; top: calc(8 * var(--u)); height: calc(7 * var(--u)); background: linear-gradient(90deg, var(--pink) calc(var(--pad) + (100% - 2 * var(--pad)) * var(--at)), var(--white) 0); box-shadow: 0 0 0 calc(2 * var(--u)) var(--ink); }
 .track__marks { position: absolute; inset: 0 var(--pad); }
-.track__mark { --c: var(--white); position: absolute; left: calc(100% * var(--x)); top: calc(11.5 * var(--u)); width: calc(25 * var(--u)); height: calc(25 * var(--u)); translate: -50% -50%; display: grid; place-items: center; color: var(--ink); isolation: isolate; font-size: calc(16 * var(--u)); }
+.track__mark { --c: #a9abb8; position: absolute; left: calc(100% * var(--x)); top: calc(11.5 * var(--u)); width: calc(25 * var(--u)); height: calc(25 * var(--u)); translate: -50% -50%; display: grid; place-items: center; color: var(--ink); isolation: isolate; font-size: calc(16 * var(--u)); }
 .track__mark::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--c); border: calc(2.5 * var(--u)) solid var(--ink); }
-/* Форма своя у каждого вида: обвинение флаг, возражение ромб, опыт круг, вердикт восьмиугольник */
-.track__mark--claim { --c: #ff5cae; }
+/* Форма своя у каждого вида: обвинение флаг, возражение ромб, опыт круг, вердикт восьмиугольник. Цвет один: яркое на экране только то, что происходит сейчас */
 .track__mark--claim::before { transform: skewX(var(--slant)); }
-.track__mark--objection { --c: var(--akira); }
 .track__mark--objection::before { rotate: 45deg; scale: 0.86; }
-.track__mark--test { --c: var(--yellow); }
 .track__mark--test::before { border-radius: 50%; }
 .track__mark--verdict { --c: var(--paper); }
 .track__mark--verdict::before { border-radius: 32%; corner-shape: bevel; }

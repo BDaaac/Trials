@@ -42,6 +42,10 @@
 .nc__rule--line { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s5); }
 .nc__hint { font-size: var(--t-small); color: var(--muted-paper); }
 
+.nc__minds { display: grid; gap: calc(12 * var(--u)); }
+.nc__minds li { display: grid; grid-template-columns: calc(104 * var(--u)) minmax(0, 1fr); align-items: center; gap: var(--s4); }
+.nc__mind { width: 100%; }
+
 .nc__private { display: grid; gap: var(--s2); }
 .nc__chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .nc__chips li { display: flex; align-items: center; max-width: 100%; padding-left: var(--s3); background: var(--ink); color: var(--paper); border-radius: calc(8 * var(--u)); corner-shape: bevel; }

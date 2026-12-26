@@ -1,8 +1,9 @@
 // Что именно сейчас на сцене: реплика, обвинение, тишина ожидания. Только выводы из журнала и курсора.
-import { useEffect } from 'react';
-import { PROVIDERS, type Actor, type ProviderId } from '../../core/events.ts';
+import { useEffect, useMemo, useState } from 'react';
+import { PROVIDERS, type Actor, type CourtEvent, type ProviderId } from '../../core/events.ts';
 import type { CaseStatus } from '../../shared/api.ts';
-import { CAST, failureLabel, STAGE_LABEL, type CaseView, type ClaimView, type Line, type LineKind, type ProviderView } from '../../shared/view.ts';
+import { activityOf, CAST, failureLabel, STAGE_LABEL, type CaseView, type ClaimView, type Line, type LineKind, type ProviderView } from '../../shared/view.ts';
+import { watchOf, type Watch } from '../art/watch.ts';
 import type { MarkTone } from '../kit/index.ts';
 import { getApp, player, useApp, useCaseNow, useCaseShown, usePlayer } from '../store.ts';
 
@@ -36,7 +37,9 @@ export function useMoment(): Moment {
     claim: shown.claims.find((c) => c.id === line?.claimId) ?? null,
     open: status === 'running' || status === 'paused',
     atEnd: missed === 0,
-    quiet: working && (!line || stale || (line.kind === 'info' && line.actor === 'court')),
+    quiet: working && (!line || stale || (line.kind === 'info' && line.actor === 'court')
+      // Тесты проекта идут рядом с чтением: их итог назовёт ворон, а картину они не прерывают
+      || (line.actor === 'runner' && !line.claimId)),
   };
 }
 
@@ -102,15 +105,36 @@ export const SPEAKER: Record<Exclude<Actor, ProviderId>, { name: string; note: s
 export const isProvider = (a: Actor): a is ProviderId => a !== 'court' && a !== 'runner';
 
 /** Состояние участника словами. Берётся из журнала, ничего не додумывает. */
-export function presence(p: ProviderView, closed: boolean): { tone: MarkTone; text: string } {
+export function presence(p: ProviderView, closed: boolean, now: number): { tone: MarkTone; text: string } {
   switch (p.state) {
-    case 'working': return { tone: 'wait', text: p.activity || 'изучает материалы' };
+    case 'working': return { tone: 'wait', text: activityOf(p, now) };
     case 'done': return { tone: 'ok', text: 'готово' };
     case 'failed': return { tone: 'bad', text: `недоступен: ${failureLabel(p.problem?.kind ?? '')}` };
     case 'waived': return { tone: 'off', text: 'выбывает из дела' };
     case 'absent': return { tone: 'off', text: 'в деле не участвует' };
     default: return closed ? { tone: 'ok', text: 'заседание закрыто' } : { tone: 'wait', text: p.waits || 'ждёт слова' };
   }
+}
+
+/** Хватает имени файла: полный путь стоит в ходе проверки. */
+export const brief = (text: string): string => text.replace(/(?:[^\s/]+\/)+(?=[^\s/])/, '');
+
+/** Часы дела: в эфире настоящее время, в записи время показанного события. */
+export function useCaseClock(view: CaseView, first: CourtEvent | undefined, live: boolean): number {
+  const [tick, setTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live) return;
+    setTick(Date.now());
+    const t = setInterval(() => setTick(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [live]);
+  return live && first?.utc ? Math.max(view.tMs, tick - Date.parse(first.utc) + first.tMs) : view.tMs;
+}
+
+/** Чья картина на экране в этот миг дела. */
+export function useWatch(events: readonly CourtEvent[], upTo: number, time: number): Watch | null {
+  const seen = useMemo(() => events.filter((e) => e.seq <= upTo), [events, upTo]);
+  return useMemo(() => watchOf(seen, time), [seen, time]);
 }
 
 export const clock = (ms: number): string => {

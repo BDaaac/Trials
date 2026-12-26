@@ -4,8 +4,9 @@
 .hall-stage { position: absolute; inset: 0; }
 /* Общий план целиком стоит между полосой и пультом: видно и судью, и трибуны */
 .hud--arena .hud__stage { grid-area: 1 / 1; inset: 0; }
-.hud--arena .deck__now:not(:has(svg)) { display: none; }
-.hud--arena .deck__time { margin-left: auto; }
+/* Предмет разбирательства уже назван на сцене. Плашка в пульте остаётся тому, кто сейчас работает */
+.hud .deck__now:not(:has(svg)) { display: none; }
+.hud .deck__time { margin-left: auto; }
 /* Протокол открыт: сцена сужается, говорящий остаётся в свободной части */
 .has-protocol .hud__stage { right: calc(var(--panel-w) - 50 * var(--u)); }
 .hud__field { position: relative; z-index: 2; min-height: 0; min-width: 0; overflow: hidden; }
@@ -20,6 +21,30 @@
   .has-protocol .hud__right { align-self: flex-end; }
   .has-protocol .hud__right .btn { --fs: 1.75rem; }
 }
+/* Рисунок события идёт и под верхнюю полосу. Экран её не режет: полоса лежит выше и сама закрывает лишнее */
+.screen:has(> .hud), .screen > .screen__in.hud:not(.screen__in--scroll) { overflow: visible; }
+.hud :is(.cut, .clash) { top: calc(-1 * var(--nav-h)); }
+.has-protocol :is(.cut, .clash) { top: 0; }
+/* Пик показа (usePeak.ts): обвязка уходит, остаются пауза, шаги и шкала. То, на чём стоит фокус с клавиатуры, не исчезает никогда */
+.bar, .docket, .hud .caseplate, .hud__right, .deck::before, .deck__row > *, .track__marks, .track input { transition: opacity 280ms ease-out; }
+:root[data-peak] :is(.bar, .docket, .caseplate, .hud__right, .track__marks, .track input, .deck__row > :not(.deck__play, .deck__steps)):not(:focus-visible, :has(:focus-visible)) { opacity: 0; pointer-events: none; transition-duration: 160ms; }
+:root[data-peak] .deck::before { opacity: 0; transition-duration: 160ms; }
+:root[data-peak] .deck__steps { background: var(--ink); }
+/* Номер улики на каждом рисунке. Обвязка на месте: номер виден на рейке */
+.evno { position: absolute; z-index: 2; left: calc(36 * var(--u)); top: calc(34 * var(--u)); padding: 0 calc(18 * var(--u)); color: var(--white); background: var(--ink); font: italic 900 calc(40 * var(--u) * min(var(--text), 1.2)) / 1.3 var(--font-display); text-transform: uppercase; transform: skewX(-12deg); opacity: 0; transition: opacity 160ms; }
+:root[data-peak]:not(:has(.docket :focus-visible)) .evno { opacity: 1; }
+
+/* На экране рисунок события или врезка «Возражение!»: на героя ничего не ложится */
+.hud__top :is(.quotes, .etag, .bet, .trial), .hud__top ~ .speech { transition: opacity 320ms ease-out; }
+.hud__top:is(.is-cut, .is-clash) :is(.quotes:not(.quotes--free-left, .quotes--free-right), .etag, .bet, .trial) { opacity: 0; pointer-events: none; transition-duration: 120ms; }
+/* Во врезке говорить ещё нечего: пустая табличка закрывала низ возгласа и нижний взгляд */
+.hud__top.is-clash ~ .speech { opacity: 0; transition-duration: 90ms; }
+/* Исход опыта сказан плашкой на рисунке, второй раз те же слова не нужны. Диктор читает реплику как обычно */
+.hud__top.is-told ~ .speech { opacity: 0; transition-duration: 90ms; }
+/* Рисунок уже показывает, кто с кем говорит */
+.hud__top.is-cut ~ .speech .answer { opacity: 0; }
+/* В споре одна стопка: номер улики, обвинение, ответ. Ярлык и строка «В ответ» повторяли бы её */
+.hud__top:has(.quotes--duel) .etag, .hud__top:has(.quotes--duel, .quotes--free-left, .quotes--free-right) ~ .speech .answer { display: none; }
 .hud__left { display: grid; justify-items: start; gap: calc(14 * var(--u)); min-width: 0; padding-top: calc(50 * var(--u)); }
 .hud__right { display: flex; flex-direction: column; align-items: flex-end; gap: calc(20 * var(--u)); max-height: 100%; min-height: 0; min-width: 0; padding: calc(18 * var(--u)) calc(30 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); }
 .hud__right > * { flex: none; }
@@ -28,6 +53,10 @@
 .has-protocol .hud__top :is(.trial, .patchline) { display: none; }
 .hud__left { max-height: 100%; grid-template-rows: auto; }
 .hud__left > .trial { margin: calc(12 * var(--u)) 0 0 calc(24 * var(--u)); }
+
+/* Текст убран: табличка исчезает, но диктор её по-прежнему читает */
+.is-bare :is(.speech, .quiet) { margin: 0; }
+.is-bare :is(.speech, .quiet) > :not(.vh), .is-bare .quiet::before { display: none; }
 
 /* Плашка дела: ворон с верхней полосы стоит на её кромке */
 .hud .caseplate { margin-left: calc(-14 * var(--u)); padding: calc(8 * var(--u)) calc(44 * var(--u)) calc(8 * var(--u)) calc(60 * var(--u)); max-width: calc(620 * var(--u)); }

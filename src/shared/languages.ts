@@ -10,13 +10,17 @@ export interface Language {
   limit?: string;
 }
 
+const JSX = /\.[jt]sx$/;
+/** Файл, который без сборки не исполнить. */
+export const isJsx = (file: string): boolean => JSX.test(file);
+
 export const LANGUAGES: readonly Language[] = [
   { name: 'Python', ext: /\.py$/, runtime: 'python' },
   { name: 'JavaScript', ext: /\.[cm]?js$/, runtime: 'node' },
   // Node снимает типы сам, но enum и импорт без расширения не понимает: нужна сборка проекта.
   { name: 'TypeScript', ext: /\.[cm]?ts$/, runtime: 'node', limit: 'кроме файлов с enum и импортом без расширения' },
-  // Проверено в образе node:24: «Unknown file extension .jsx / .tsx», даже если разметки в файле нет.
-  { name: 'JSX/TSX', ext: /\.[jt]sx$/, runtime: null },
+  // Сам Node такие файлы не открывает, их собирает компилятор из зависимостей проекта.
+  { name: 'JSX/TSX', ext: JSX, runtime: 'node', limit: 'компоненты React и Preact, если у проекта стоит esbuild, tsx, vite, vitest или typescript до версии 7' },
   { name: 'Go', ext: /\.go$/, runtime: null },
   { name: 'Rust', ext: /\.rs$/, runtime: null },
   { name: 'Java', ext: /\.java$/, runtime: null },

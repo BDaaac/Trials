@@ -25,6 +25,8 @@ export interface RunRequest {
   schemaFile: string;
   sessionId: string;
   timeoutMs: number;
+  /** Нет — модель по умолчанию этой программы. */
+  model?: string;
 }
 
 export interface Invocation {
@@ -56,6 +58,8 @@ export interface Usage {
 /** Всё, что известно о попытке по её потоку. Строится заново из файла после сбоя. */
 export interface AttemptState {
   sessionId: string | null;
+  /** Какой моделью отвечали. Сообщает только claude, у остальных null. */
+  model: string | null;
   /** Успешно прочитанные файлы снимка, пути относительно корня, через «/». */
   filesRead: Set<string>;
   deniedTools: string[];
@@ -86,7 +90,7 @@ type Json = Record<string, any>;
 
 function emptyState(): AttemptState {
   return {
-    sessionId: null, filesRead: new Set(), deniedTools: [], forbiddenTools: [], activity: null,
+    sessionId: null, model: null, filesRead: new Set(), deniedTools: [], forbiddenTools: [], activity: null,
     output: undefined, hasTerminalEvent: false, usage: null, failure: null, quota: [], unparsedLines: 0,
   };
 }
@@ -169,6 +173,35 @@ function findOnPath(name: string, env: NodeJS.ProcessEnv): string | null {
   return null;
 }
 
+const withModel = (r: RunRequest) => (r.model ? ['--model', r.model] : []);
+
+/** Так claude называет отказ принять ответ, пять раз подряд записанный не в той форме. */
+export const LOST_FORM = 'error_max_structured_output_retries';
+
+/**
+ * Ответ бывает целым, но сложенным в одно поле: `summary: "…</summary>\n<findings>[…]</findings>"`.
+ * Раскладываем его обратно по полям. Содержание не трогаем, форму потом проверяет сама схема.
+ */
+export function unfold(input: unknown): Json | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const out: Json = { ...input };
+  let found = false;
+  for (const [key, value] of Object.entries(input)) {
+    const cut = typeof value === 'string' ? value.indexOf(`</${key}>`) : -1;
+    if (cut < 0) continue;
+    out[key] = value.slice(0, cut);
+    for (const m of value.slice(cut).matchAll(/<(\w+)>\s*([[{][\s\S]*?)\s*<\/\1>/g)) {
+      try {
+        out[m[1]!] = JSON.parse(m[2]!);
+        found = true;
+      } catch {
+        // Не JSON: догадываться о смысле не будем.
+      }
+    }
+  }
+  return found ? out : null;
+}
+
 const claude: Adapter = {
   id: 'claude',
   locate(env = process.env) {
@@ -178,7 +211,7 @@ const claude: Adapter = {
   invocation: (r) => ({
     args: ['-p', '--output-format', 'stream-json', '--verbose', '--restricted', '--strict-mcp-config',
       '--tools', 'Read,Grep,Glob', '--permission-prompts', 'none', '--disable-slash-commands',
-      '--session-id', r.sessionId, '--json-schema', JSON.stringify(r.schema)],
+      '--session-id', r.sessionId, '--json-schema', JSON.stringify(r.schema), ...withModel(r)],
     stdin: r.prompt,
   }),
   parser(root, knownFiles) {
@@ -186,12 +219,21 @@ const claude: Adapter = {
     const greps = new Set<string>();
     const shownIn = coverage(root, knownFiles);
     const pendingReads = new Map<string, string>();
+    /** Первый из отвергнутых ответов, который удалось разложить: дальше их обычно сокращают. */
+    let mended: Json | null = null;
     const allowed = new Set(['Read', 'Grep', 'Glob', 'StructuredOutput']);
     return jsonl(state, (e) => {
       if (e.session_id) state.sessionId = e.session_id;
+      // Ответы об ошибках программа подписывает «<synthetic>»: это не модель.
+      const model = e.subtype === 'init' ? e.model : e.message?.model;
+      if (typeof model === 'string' && !model.startsWith('<')) state.model = model;
       for (const c of Array.isArray(e.message?.content) ? e.message.content : []) {
         if (c.type === 'tool_use') {
           if (!allowed.has(c.name)) state.forbiddenTools.push(c.name);
+          if (c.name === 'StructuredOutput') {
+            mended ??= unfold(c.input);
+            state.activity = 'записывает ответ';
+          }
           const p = c.name === 'Read' ? toSnapshotPath(root, c.input?.file_path) : null;
           if (p) {
             pendingReads.set(c.id, p);
@@ -231,7 +273,10 @@ const claude: Adapter = {
           cachedTokens: u.cache_read_input_tokens ?? 0,
           listPriceUsd: e.total_cost_usd,
         };
-        if (e.is_error || e.subtype !== 'success') fail(state, e.api_error_status ?? e.result ?? e.subtype);
+        if (e.subtype === LOST_FORM && mended) {
+          state.output = mended;
+          recovered(state);
+        } else if (e.is_error || e.subtype !== 'success') fail(state, e.api_error_status ?? e.result ?? e.subtype);
         else recovered(state);
       }
     });
@@ -257,7 +302,7 @@ const codex: Adapter = {
     // Без approval_policy=never и windows.sandbox codex молча не читает файлы и отвечает «ошибок нет».
     args: ['exec', '--json', '--output-schema', r.schemaFile, '-s', 'read-only', '--ignore-user-config',
       '--ignore-rules', '--skip-git-repo-check', ...CODEX_DISABLED.flatMap((f) => ['--disable', f]),
-      '-c', 'approval_policy="never"', '-c', 'windows.sandbox="elevated"', '-C', r.snapshotDir, '-'],
+      '-c', 'approval_policy="never"', '-c', 'windows.sandbox="elevated"', ...withModel(r), '-C', r.snapshotDir, '-'],
     stdin: r.prompt,
   }),
   parser(root, knownFiles) {
@@ -322,7 +367,7 @@ const agy: Adapter = {
     // Запрос идёт через stdin: у Windows предел командной строки 32 тысячи символов.
     args: ['--input-format', 'stream-json', '--output-format', 'stream-json', '--json-schema', r.schemaFile,
       '--mode', 'plan', '--sandbox', '--settings', AGY_SETTINGS,
-      '--print-timeout', `${Math.ceil(r.timeoutMs / 1000)}s`],
+      '--print-timeout', `${Math.ceil(r.timeoutMs / 1000)}s`, ...withModel(r)],
     stdin: JSON.stringify({ event: 'user', message: { content: r.prompt } }) + '\n',
   }),
   parser(root) {

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import type { Agents, AskResult, AskSpec } from '../src/core/agents.ts';
-import type { FailureKind } from '../src/core/adapters.ts';
+import { LOST_FORM, type FailureKind } from '../src/core/adapters.ts';
 import { CaseRun, type Lab } from '../src/core/case.ts';
 import { buildDocket, isProtected, locateQuote, type Finding } from '../src/core/claims.ts';
 import type { EventType, ProviderId } from '../src/core/events.ts';
@@ -86,8 +86,8 @@ function open(o: { script?: Script; shot?: Shot; files?: Record<string, string>;
       calls.push(`${step}:${s.provider}`);
       prompts.set(`${step}:${s.provider}`, s.prompt);
       mkdirSync(s.dir, { recursive: true });
-      const a = (o.script ?? HAPPY)(step.replace(/-[0-9a-f]{8}$/, ''), s.provider, s) as { fail?: FailureKind };
-      const outcome: AskResult['outcome'] = a?.fail ? { ok: false, kind: a.fail, detail: '' } : { ok: true, output: a };
+      const a = (o.script ?? HAPPY)(step.replace(/-[0-9a-f]{8}$/, ''), s.provider, s) as { fail?: FailureKind; detail?: string };
+      const outcome: AskResult['outcome'] = a?.fail ? { ok: false, kind: a.fail, detail: a.detail ?? '' } : { ok: true, output: a };
       writeFileSync(join(s.dir, 'fake.json'), JSON.stringify(outcome));
       return { done: Promise.resolve({ outcome, state: null }), stop() {} };
     },
@@ -287,6 +287,19 @@ test('7. ответ не по схеме — обычный отказ: без �
   bad = false;
   assert.equal((await c.go('RETRY_APPROVED', 'CASE_RESUMED')).end, 'done');
   assert.equal(asked(), 2);
+});
+
+test('7. оплаченный ответ, который прежняя версия не разобрала, берётся с диска без нового запроса', async () => {
+  const c = open({ script: but({ investigate: (p: ProviderId) => (p === 'claude' ? { fail: 'FAILED', detail: LOST_FORM } : null) }) });
+  assert.equal((await c.go()).end, 'paused');
+  const asked = c.calls.length;
+  assert.equal((await c.go('CASE_RESUMED')).end, 'paused', 'разобрать нечего: ждём решения');
+  assert.equal(c.calls.length, asked);
+  writeFileSync(join(c.dir, 'attempts/investigate-claude/1/fake.json'), JSON.stringify({ ok: true, output: { findings: [finding()] } }));
+  const r = await c.go('CASE_RESUMED');
+  assert.equal(r.end, 'done');
+  assert.equal(c.calls.filter((x) => x === 'investigate:claude').length, 1);
+  assert.equal(r.claim.file, 'calc.py');
 });
 
 test('7. дело прежней версии с сохранённым плохим ответом можно продолжить', async () => {

@@ -42,6 +42,7 @@ const offline = async (): Promise<never> => {
 const provider = (id: ProviderInfo['id'], version: string, problem: string | null): ProviderInfo => ({
   id, version, verifiedVersion: version, installed: true, loggedIn: !problem, problem,
   quota: id === 'claude' ? [{ window: 'five_hour', usedFraction: 0.31, resetsAt: new Date(Date.now() + 7.2e6).toISOString() }] : [],
+  models: { claude: [{ id: 'opus', name: 'Claude Opus' }, { id: 'sonnet', name: 'Claude Sonnet' }], codex: [{ id: 'gpt-6.3-astra', name: 'GPT-6.3-Astra', byDefault: true }], agy: [{ id: 'gemini-helium-high', name: 'Gemini Helium (High)' }] }[id],
 });
 let settings: Settings = { ...DEFAULT_SETTINGS };
 

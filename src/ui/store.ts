@@ -27,6 +27,8 @@ export interface AppState {
   draft: Draft;
   toast: { id: number; text: string; tone: 'ok' | 'error' } | null;
   hostHidden: boolean;
+  /** Табличка с текстом в зале убрана: видна вся картина. Помнится до выхода из программы. */
+  textOff: boolean;
   /** Дело, чьи опыты сейчас повторяются. */
   rechecking: string | null;
 }
@@ -35,7 +37,7 @@ const CASE_ROUTES = new Set<Route>(['board', 'progress', 'arena', 'court', 'evid
 export const isCaseRoute = (r: Route) => CASE_ROUTES.has(r);
 
 let state: AppState = {
-  route: 'title', back: [], file: null, claimId: null, providers: null, settings: DEFAULT_SETTINGS, toast: null, hostHidden: false, rechecking: null,
+  route: 'title', back: [], file: null, claimId: null, providers: null, settings: DEFAULT_SETTINGS, toast: null, hostHidden: false, textOff: false, rechecking: null,
   draft: {
     repo: null,
     request: {
@@ -104,6 +106,9 @@ export const act = {
       return undefined;
     }
   },
+  showText(on: boolean) {
+    set({ textOff: !on });
+  },
   setDraft(p: Partial<Draft>) {
     set({ draft: { ...state.draft, ...p } });
   },
@@ -162,7 +167,7 @@ api.onEvent((e) => {
 });
 api.onHostHidden((hostHidden) => set({ hostHidden }));
 void api.getSettings().then((settings) => {
-  set({ settings });
+  set({ settings, draft: { ...state.draft, request: { ...state.draft.request, models: settings.models } } });
   player.setRate(settings.playbackRate);
 });
 void act.refreshProviders();

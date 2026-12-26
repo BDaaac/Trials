@@ -126,10 +126,31 @@ export interface ProviderView {
   waits: string;
   /** tMs начала текущей попытки. */
   since: number;
+  /** tMs её конца. */
+  until: number;
+  /** tMs последней записи о занятии. */
+  actAt: number;
   filesRead: number;
   problem: { kind: string; detail: string } | null;
   attemptId: string | null;
+  /** Модель, которую назвала сама программа, иначе выбранная в деле. null — по умолчанию, какая именно, программа не сказала. */
+  model: string | null;
 }
+
+/** Столько без новой записи о файле, и «читает файл» уже неправда. */
+export const QUIET_MS = 45_000;
+
+/** Чем занят работающий участник. Программа давно не открывала файлов: так и говорим, о раздумьях не гадаем. */
+export function activityOf(p: ProviderView, now: number): string {
+  const idle = now - p.actAt;
+  if (idle < QUIET_MS || !p.activity.startsWith('читает ')) return p.activity || 'изучает материалы';
+  const s = Math.floor(idle / 1000);
+  return `новых файлов нет ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** claude-opus-5-6 → Claude Opus 5.6. Незнакомое название остаётся узнаваемым. */
+export const modelName = (id: string): string => id.replace(/-\d{8}$/, '').replace(/(\d)-(?=\d)/g, '$1.').split('-')
+  .map((w) => (w === 'gpt' ? 'GPT' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 
 export interface CaseView {
   caseId: string;
@@ -173,7 +194,7 @@ export const STAGE_LABEL: Record<string, string> = {
 };
 
 function blankProvider(id: ProviderId): ProviderView {
-  return { id, state: 'waiting', stage: '', activity: '', waits: '', since: 0, filesRead: 0, problem: null, attemptId: null };
+  return { id, state: 'waiting', stage: '', activity: '', waits: '', since: 0, until: 0, actAt: 0, filesRead: 0, problem: null, attemptId: null, model: null };
 }
 
 function makeClaim(id: string, actor: Actor, d: Record<string, unknown>): ClaimView {
@@ -268,6 +289,7 @@ export function buildView(events: readonly CourtEvent[], supplement: Supplement 
         const members = Array.isArray(d.providers) ? (d.providers as ProviderId[]) : PROVIDERS;
         for (const id of PROVIDERS) if (!members.includes(id)) v.providers[id].state = 'absent';
         if (PROVIDERS.includes(d.finder as ProviderId)) v.finder = d.finder as ProviderId;
+        for (const id of PROVIDERS) v.providers[id].model = str((d.models as Record<string, unknown> | undefined)?.[id]) || null;
         say('info', RAVEN.open(e.caseId, v.project), null, 'idle');
         break;
       }
@@ -283,20 +305,22 @@ export function buildView(events: readonly CourtEvent[], supplement: Supplement 
         if (v.stage !== 'done') say('info', RAVEN_STAGE[v.stage] ?? STAGE_LABEL[v.stage] ?? v.stage, null, 'idle');
         break;
       case 'ATTEMPT_STARTED':
-        if (p) Object.assign(p, { state: 'working', stage: str(d.stage), activity: 'изучает материалы', filesRead: 0, since: e.tMs, problem: null, attemptId: e.attemptId ?? null });
+        if (p) Object.assign(p, { state: 'working', stage: str(d.stage), activity: 'изучает материалы', filesRead: 0, since: e.tMs, actAt: e.tMs, problem: null, attemptId: e.attemptId ?? null });
         if (p && v.finder && d.stage === 'investigate') v.finder = p.id;
         break;
       case 'ACTIVITY':
         if (p) {
           p.activity = str(d.text);
+          p.actAt = e.tMs;
           p.filesRead = num(d.filesRead, p.filesRead);
         }
         break;
       case 'ATTEMPT_FINISHED':
         if (p) {
           const ok = d.ok === true;
-          Object.assign(p, { state: ok ? 'done' : 'failed', activity: ok ? 'работа сдана' : failureLabel(str(d.kind)) });
+          Object.assign(p, { state: ok ? 'done' : 'failed', until: e.tMs, activity: ok ? 'работа сдана' : failureLabel(str(d.kind)) });
           p.filesRead = num(d.filesRead, p.filesRead);
+          p.model = str(d.model) || p.model;
           p.problem = ok ? null : { kind: str(d.kind), detail: str(d.detail) };
           // Остановку просил пользователь: это не отказ участника, о ней скажет сам суд.
           if (!ok && d.kind !== 'STOPPED') say('problem', `Не могу продолжать: ${failureLabel(str(d.kind))}.`, null, 'shock');

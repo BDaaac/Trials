@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
-import { runtimeOf } from '../shared/languages.ts';
+import { isJsx, runtimeOf } from '../shared/languages.ts';
+import { JSX_LOADER } from './jsx-loader.ts';
 import { BASE_IMAGES, type Runtime, type Sandbox, type SandboxResult } from './sandbox.ts';
 import type { RunOutcome } from './verdict.ts';
 
@@ -16,6 +17,8 @@ export interface SuitePlan {
   runtime: Runtime;
   kind: 'pytest' | 'unittest' | 'node' | 'vitest' | 'jest';
   argv: string[];
+  /** Опыт с компонентом: его собирали мы, и браузера у него нет. Такие сбои — не ошибка проекта. */
+  jsx?: true;
 }
 
 export interface Toolchain {
@@ -27,6 +30,8 @@ export interface Toolchain {
   deps: { manifests: Files; argv: string[] } | null;
   /** Что из объявленных зависимостей не устанавливаем и почему. */
   depsNote: string | null;
+  /** Почему файлы .tsx и .jsx этого проекта исполнить нельзя. null — можно. */
+  noJsx: string | null;
 }
 
 const UNITTEST_HARNESS = `
@@ -59,10 +64,26 @@ if mode == 'file':
     except BaseException as e:
         json.dump([{'name': target, 'status': 'error', 'message': ''.join(traceback.format_exception_only(type(e), e))}], open('/out/report.json', 'w')); sys.exit(1)
 else:
-    suite = loader.discover(target, top_level_dir='.')
+    suite = unittest.TestSuite(unittest.TestLoader().discover(d, top_level_dir=d) for d in sys.argv[2:])
 r = R(); suite.run(r)
 json.dump(r.rows, open('/out/report.json', 'w'))
 sys.exit(0 if r.wasSuccessful() else 1)
+`;
+
+/**
+ * Папки, откуда проект берёт свои пакеты, попадают в PYTHONPATH раньше зависимостей: иначе опыт проверил бы
+ * одноимённый пакет из PyPI. Папка с модулем вроде types.py заслонила бы стандартную библиотеку, такая идёт последней.
+ */
+const PY_PATHS = `
+import os, sys
+roots = sys.argv[1].split(':')
+late = [r for r in roots if any(n.split('.')[0] in sys.stdlib_module_names for n in os.listdir(r))]
+os.environ['PYTHONPATH'] = ':'.join([r for r in roots if r not in late] + [os.environ['PYTHONPATH']])
+if late:
+    import site
+    os.makedirs(site.getusersitepackages(), exist_ok=True)
+    open(site.getusersitepackages() + '/court.pth', 'w').write('\\n'.join(late))
+os.execv(sys.executable, ['python', *sys.argv[2:]])
 `;
 
 const text = (f: Files, p: string) => f.get(p)?.toString('utf8') ?? '';
@@ -122,6 +143,27 @@ function chore(line: string, files: Files, names: readonly string[]): string | n
   return flags || names.some((n) => n.endsWith('.py') && used.test(text(files, n))) ? null : name;
 }
 
+/**
+ * Откуда, кроме корня, импортируется код: папки src и вложенные проекты. about — файл, о котором спорят:
+ * его папка идёт первой, чтобы одноимённый модуль соседнего пакета не подменил его.
+ */
+export function pythonRoots(files: Files, about = ''): string[] {
+  const roots = new Set<string>();
+  const nested = [...files.keys()].flatMap((n) => /^(.+)\/(?:pyproject\.toml|setup\.py|setup\.cfg)$/.exec(n)?.[1] ?? []);
+  const hasSrc = (d: string) => [...files.keys()].some((n) => n.startsWith(`${d}/src/`) && n.endsWith('.py'));
+  const flat = nested.filter((d) => !hasSrc(d)).sort((a, b) => b.length - a.length);
+  for (const n of files.keys()) {
+    if (!n.endsWith('.py') || n.includes(':') || /(^|\/)(\.[^/]*|tests?|fixtures|examples?|vendor|node_modules|__pycache__)\//.test(n)) continue;
+    const root = /^((?:.+?\/)??src)\//.exec(n)?.[1] ?? flat.find((d) => n.startsWith(`${d}/`));
+    if (root && !files.has(`${root}/__init__.py`)) roots.add(root);
+  }
+  const own = (r: string) => (about.startsWith(`${r}/`) ? 0 : 1);
+  return [...roots].sort((a, b) => own(a) - own(b) || (a < b ? -1 : 1));
+}
+
+const withRoots = (argv: string[], roots: readonly string[]): string[] =>
+  (roots.length ? ['python', '-c', PY_PATHS, roots.map((r) => `/work/${r}`).join(':'), ...argv.slice(1)] : argv);
+
 function python(files: Files, names: string[]): Toolchain {
   const manifests = new Map<string, Buffer>();
   for (const n of names) if (/^(requirements[^/]*\.txt|requirements\/[^/]+\.txt)$/.test(n)) manifests.set(n, files.get(n)!);
@@ -130,9 +172,12 @@ function python(files: Files, names: string[]): Toolchain {
   const usesPytest = files.has('pytest.ini') || names.some((n) => n.endsWith('conftest.py')) || /pytest/.test(cfg)
     || [...manifests.values()].some((b) => /^pytest/im.test(b.toString('utf8')))
     || tests.some((t) => /^\s*(import|from) pytest\b/m.test(text(files, t)) || /^(async )?def test_/m.test(text(files, t)));
-  const suite: SuitePlan | null = !tests.length ? null : usesPytest
-    ? { runtime: 'python', kind: 'pytest', argv: ['python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--junitxml=/out/report.xml'] }
-    : { runtime: 'python', kind: 'unittest', argv: ['python', '-c', UNITTEST_HARNESS, 'discover', '.'] };
+  // Обход unittest не заходит в папки без __init__.py, поэтому такие папки с тестами называем сами.
+  const above = (d: string): string => (d && files.has(`${d}/__init__.py`) ? above(d.slice(0, Math.max(0, d.lastIndexOf('/')))) : d);
+  const loose = new Set(tests.filter((t) => /(^|\/)test[^/]*$/.test(t)).map((t) => above(t.slice(0, Math.max(0, t.lastIndexOf('/'))))).filter(Boolean));
+  const suite: SuitePlan | null = !tests.length ? null : { runtime: 'python', ...(usesPytest
+    ? { kind: 'pytest' as const, argv: withRoots(['python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--junitxml=/out/report.xml'], pythonRoots(files)) }
+    : { kind: 'unittest' as const, argv: withRoots(['python', '-c', UNITTEST_HARNESS, 'discover', '.', ...loose], pythonRoots(files)) }) };
 
   const reqs = [...manifests.keys()].filter((n) => /^requirements([-_.](dev|test|tests))?\.txt$/.test(n));
   // Зависимости из pyproject берём как список требований: сам проект на этапе с сетью не собираем.
@@ -149,7 +194,7 @@ function python(files: Files, names: string[]): Toolchain {
     : null;
   const unread = !suite && names.some((n) => /(^|\/)tests?(\.py$|\/.*\.py$)/.test(n) && !n.endsWith('__init__.py'));
   const unknownSuite = !unread ? null : files.has('manage.py') ? 'Django' : 'раннер не распознан';
-  return { runtime: 'python', suite, unknownSuite, deps, depsNote: [
+  return { runtime: 'python', suite, unknownSuite, deps, noJsx: null, depsNote: [
     skipped ? `Из требований pip пропущено строк: ${skipped}. Адреса, пути и параметры установки не поддерживаются.` : '',
     chores.length ? `Не ставились программы, которые опытам не нужны: ${chores.join(', ')}.` : '',
   ].filter(Boolean).join(' ') || null };
@@ -168,7 +213,7 @@ function node(files: Files, names: string[]): Toolchain {
   const suite: SuitePlan | null = 'vitest' in all
     ? { runtime: 'node', kind: 'vitest', argv: [bin('vitest'), 'run', '--reporter=json', '--outputFile=/out/report.json'] }
     : 'jest' in all
-      ? { runtime: 'node', kind: 'jest', argv: [bin('jest'), '--ci', '--json', '--outputFile=/out/report.json'] }
+      ? { runtime: 'node', kind: 'jest', argv: [bin('jest'), '--ci', '--json', '--outputFile=/out/report.json', '--cacheDirectory=/tmp/jest-cache'] }
       : tests.some((t) => text(files, t).includes('node:test'))
         ? { runtime: 'node', kind: 'node', argv: nodeTest([NODE_TEST_GLOB, ...tests.filter((t) => /(^|\/)\./.test(t))]) }
         : null;
@@ -189,7 +234,12 @@ function node(files: Files, names: string[]): Toolchain {
   const deps = Object.keys(all).length && !foreign
     ? { manifests, argv: ['npm', locked ? 'ci' : 'install', '--ignore-scripts', '--no-audit', '--no-fund', '--registry', 'https://registry.npmjs.org/', '--cache', '/tmp/npm'] }
     : null;
-  return { runtime: 'node', suite, unknownSuite, deps, depsNote: foreign ? `Зависимости не устанавливались: одна из них берётся не из реестра npm (${foreign.slice(0, 80)}).` : null };
+  const depsNote = foreign ? `Зависимости не устанавливались: одна из них берётся не из реестра npm (${foreign.slice(0, 80)}).` : null;
+  // TypeScript 7 — отдельная программа, собрать ею один файл из кода нельзя.
+  const compiler = ['esbuild', 'tsx', 'vite', 'vitest'].some((c) => c in all) || /^\D*[3-6]\b/.test(String(all.typescript ?? ''));
+  const noJsx = depsNote ?? (!['react', 'preact'].some((r) => r in all || r in (pkg.peerDependencies ?? {})) ? 'Файлы .tsx и .jsx суд исполняет только в проектах на React или Preact, а в package.json в корне их нет.'
+    : !compiler ? 'Файл .tsx или .jsx нечем собрать: в package.json в корне нет esbuild, tsx, vite, vitest или typescript до версии 7.' : null);
+  return { runtime: 'node', suite, unknownSuite, deps, depsNote, noJsx };
 }
 
 const nodeTest = (files: string[]) =>
@@ -197,11 +247,31 @@ const nodeTest = (files: string[]) =>
   ['node', '--test', '--test-reporter=spec', '--test-reporter-destination=stdout',
     '--test-reporter=junit', '--test-reporter-destination=/out/report.xml', ...files];
 
-/** Файл воспроизведения всегда на встроенном раннере языка: ему не нужны зависимости проекта. */
-export function probePlan(runtime: Runtime, file: string): SuitePlan {
-  return runtime === 'python'
-    ? { runtime, kind: 'unittest', argv: ['python', '-c', UNITTEST_HARNESS, 'file', `/work/${file}`] }
-    : { runtime, kind: 'node', argv: nodeTest([file]) };
+/**
+ * Файл воспроизведения всегда на встроенном раннере языка: ему не нужны зависимости проекта.
+ * Исключение — .tsx и .jsx: их собирает компилятор проекта. about — файл проекта, о котором спорят.
+ */
+export function probePlan(runtime: Runtime, file: string, files: Files = new Map(), about = ''): SuitePlan {
+  if (runtime === 'python') return { runtime, kind: 'unittest', argv: withRoots(['python', '-c', UNITTEST_HARNESS, 'file', `/work/${file}`], pythonRoots(files, about)) };
+  const [node, ...rest] = nodeTest([file]);
+  return !isJsx(about) ? { runtime, kind: 'node', argv: [node!, ...rest] }
+    : { runtime, kind: 'node', jsx: true, argv: [node!, '--import', `data:text/javascript;base64,${Buffer.from(JSX_LOADER).toString('base64')}`, ...rest] };
+}
+
+/** Что автору опыта надо знать об этом проекте сверх общего формата. Пусто — ничего особенного. */
+export function probeHint(files: Files, about: string): string {
+  if (about.endsWith('.py')) {
+    const roots = pythonRoots(files, about);
+    return roots.length ? `Кроме корня в sys.path уже есть ${roots.slice(0, 8).join(', ')}: импортируй пакет так же, как это делает сам код проекта.` : '';
+  }
+  if (!isJsx(about)) return '';
+  const pkg = JSON.parse(text(files, 'package.json')) as Record<string, Record<string, string> | undefined>;
+  const has = (d: string) => ['dependencies', 'devDependencies', 'peerDependencies'].some((k) => pkg[k] && d in pkg[k]);
+  const [lib, draw] = has('react') ? ['react', has('react-dom') ? 'renderToStaticMarkup из react-dom/server' : ''] : ['preact', has('preact-render-to-string') ? 'renderToString из preact-render-to-string' : ''];
+  return `Файлы .tsx, .jsx и .ts этого проекта перед запуском собирает его же компилятор, их импорты без расширения и через paths из tsconfig работают. Сам опыт остаётся .mjs: разметку JSX в нём писать нельзя, используй createElement из ${lib}. `
+    + (draw ? `Для отрисовки есть ${draw}: импортировать ${lib} и его разрешено. ` : `Отрисовать компонент нечем, проверяй его функции и то, что возвращает createElement из ${lib}. `)
+    + 'Браузера нет: window и document не определены, useEffect и щелчки не выполняются, стили и картинки заменены именами. Если обвинение без этого не проверить, верни possible=false. '
+    + 'Сбой отрисовки лови сам и проверяй текст ошибки: assert.doesNotThrow примет за ошибку проекта и отсутствие браузера.';
 }
 
 const unxml = (s: string) => s.replace(/&(lt|gt|quot|apos|amp|#(\d+)|#x([0-9a-f]+));/gi, (_, n, d, x) =>
@@ -250,6 +320,9 @@ function parseJestJson(raw: string): TestCase[] {
   });
 }
 
+/** Чего нет в самой среде опыта: браузера, пакета, сборки. В обёртке doesNotThrow такое выглядит как падение на проверке. */
+const NO_ENV = /\b(window|document|navigator|location|localStorage|sessionStorage|self|matchMedia|HTML\w*Element|\w+Observer|requestAnimationFrame) is not defined\b|Cannot find (module|package) |Среда опыта:/;
+
 export function parseReport(plan: SuitePlan, out: ReadonlyMap<string, Buffer>): TestCase[] | null {
   const json = out.get('report.json')?.toString('utf8');
   const xml = out.get('report.xml')?.toString('utf8');
@@ -277,7 +350,7 @@ export function classifyRun(plan: SuitePlan, r: SandboxResult): TestRun {
     const outcome = r.trouble === 'OUTPUT_LIMIT' ? 'SETUP_ERROR' : r.trouble;
     return { ...base, outcome, detail: r.detail };
   }
-  const cases = parseReport(plan, r.out);
+  const cases = parseReport(plan, r.out)?.map((c) => (plan.jsx && c.status === 'failed' && NO_ENV.test(c.message) ? { ...c, status: 'error' as const } : c));
   if (!cases) return { ...base, outcome: 'SETUP_ERROR', detail: `Раннер не оставил отчёт, код ${r.code}.` };
   const error = cases.find((c) => c.status === 'error');
   const failed = cases.find((c) => c.status === 'failed');

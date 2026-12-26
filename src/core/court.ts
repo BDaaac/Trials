@@ -1,6 +1,7 @@
 // Служба дел: хранит, открывает, запускает и продолжает. Не знает ни об Electron, ни об интерфейсе.
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isModelId } from '../shared/api.ts';
 import type {
   ArtifactKind, CaseFile, CaseRequest, CaseStatus, CaseSummary, ProviderInfo, Recheck, RepoInfo, SandboxInfo, SnapshotPreview, Supplement,
 } from '../shared/api.ts';
@@ -53,7 +54,7 @@ export class Court {
 
   constructor(options: CourtOptions) {
     mkdirSync(options.root, { recursive: true });
-    // Claude Code не читает файлы по коротким путям Windows вида C:\Users\9325~1.
+    // Claude Code не читает файлы по коротким путям Windows вида C:\Users\ИМЯ~1.
     const o = { ...options, root: realpathSync.native(options.root) };
     this.#o = o;
     this.#demos = new Map([...Object.entries(o.moreDemos ?? {}), [DEMO_ID, o.demoDir]]);
@@ -224,6 +225,7 @@ export class Court {
     if (!req.providers.length || req.providers.some((p) => !PROVIDERS.includes(p))) throw new Error('Не выбран ни один участник.');
     if (req.mode === 'lead' && new Set(req.providers).size < 2) throw new Error('Проверять находки некому: нужен ещё один участник.');
     if (req.mode === 'lead' && req.finder && !req.providers.includes(req.finder)) throw new Error('Тот, кто ищет ошибки, не взят в дело.');
+    if (Object.entries(req.models ?? {}).some(([p, m]) => !PROVIDERS.includes(p as ProviderId) || !isModelId(m))) throw new Error('Неверное название модели.');
     const repo = inspectRepo(req.repo);
     const last = readdirSync(this.#cases).map(Number).filter(Number.isInteger).reduce((a, b) => Math.max(a, b), 1);
     const id = String(last + 1).padStart(3, '0');

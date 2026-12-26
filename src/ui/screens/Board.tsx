@@ -177,7 +177,7 @@ function Tape({ here }: { here: Here }) {
       <div className="bd__busy" aria-live="off">
         {state && <p className="bd__now" title={tally}><b><Kin>{state}</Kin></b> {total > 0 ? <span>{tally}</span> : status === 'done' && <span>Обвинений нет. Это не доказывает, что ошибок нет.</span>}</p>}
         {!state && busy.map((id) => {
-          const d = doingOf(view.providers[id], view, status);
+          const d = doingOf(view.providers[id], view, status, now);
           return <p key={id} className="bd__now" title={`${CAST[id].name} ${d.text}`}><b><Kin>{CAST[id].name}</Kin></b> <span>{d.text}</span></p>;
         })}
         {!state && !busy.length && last && <p className="bd__now" title={last.text}><b><Kin>{stageLabel(view)}</Kin></b> <span>{last.text}</span></p>}
@@ -202,7 +202,10 @@ export default function Board() {
   const dropped = useMemo(() => droppedOf(events).length, [events]);
   const n = view.claims.length || Math.min(6, readingOf(events, view).length);
   const wide = n > 5 || (n > 3 && settings.textScale > 1) ? 'xl' : n > 3 || settings.textScale > 1.25 ? 'l' : 'm';
-  const off = (id: ProviderId) => (['failed', 'waived', 'absent'].includes(view.providers[id].state) ? 'is-off' : '');
+  // Кого нет в деле, того нет и в кадре: двоим хватает места, чтобы не закрывать друг друга
+  const present = PROVIDERS.filter((id) => view.providers[id].state !== 'absent');
+  const cast = present.length ? present : PROVIDERS;
+  const off = (id: ProviderId) => (['failed', 'waived'].includes(view.providers[id].state) ? 'is-off' : '');
   const facts = [
     view.files && n > 3 ? `В снимке ${plural(view.files, 'файл', 'файла', 'файлов')}` : null,
     view.claims.length > MAX ? `На доске ${MAX} из ${view.claims.length}` : null,
@@ -210,11 +213,11 @@ export default function Board() {
   ].filter(Boolean);
 
   return (
-    <Screen label="Расследование" className={`bd bd--${wide} bd--n${n}`} backdrop={<Backdrop seed={27} focus={[1010, 330]} splats={8} />}>
+    <Screen label="Расследование" className={`bd bd--${wide} bd--n${n} bd--cast${cast.length}`} backdrop={<Backdrop seed={27} focus={[1010, 330]} splats={8} />}>
       <div className="bd__cast" aria-hidden="true">
-        <Hero who="claude" pose="think" className={`bd__hero bd__hero--claude ${off('claude')}`} />
-        <Hero who="codex" pose="think" className={`bd__hero bd__hero--codex ${off('codex')}`} />
-        <PropHero file="iris-loupe" who="agy" fallback="think" className={`bd__hero bd__hero--agy ${off('agy')}`} />
+        {cast.includes('claude') && <Hero who="claude" pose="think" className={`bd__hero bd__hero--claude ${off('claude')}`} />}
+        {cast.includes('codex') && <Hero who="codex" pose="think" className={`bd__hero bd__hero--codex ${off('codex')}`} />}
+        {cast.includes('agy') && <PropHero file="iris-loupe" who="agy" fallback="think" className={`bd__hero bd__hero--agy ${off('agy')}`} />}
       </div>
 
       <section className="bd__board" aria-label="Доска улик">
@@ -228,7 +231,7 @@ export default function Board() {
         <BoardMap here={here} caseId={file?.summary.id ?? ''} />
       </section>
 
-      <div className="bd__names" aria-hidden="true">{PROVIDERS.map((id) => <NamePlate key={id} who={id} variant="tag" className={`bd__name bd__name--${id}`} />)}</div>
+      <div className="bd__names" aria-hidden="true">{cast.map((id) => <NamePlate key={id} who={id} variant="tag" className={`bd__name bd__name--${id}`} />)}</div>
       <header className="bd__title">
         <Display as="h1" size="xl" slab="ink" tilt={6}>Расследование</Display>
         <CasePlate id={view.caseId || '000'} project={view.project || file?.summary.project || 'дело не открыто'} className="bd__case" />

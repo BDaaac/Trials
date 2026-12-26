@@ -1,5 +1,5 @@
 // Когда показать полнокадровый рисунок. Чистая функция журнала: только записанное событие и только его настоящие участники.
-import { PROVIDERS, type CourtEvent, type ProviderId } from '../../core/events.ts';
+import { isMisquote, PROVIDERS, type CourtEvent, type ProviderId } from '../../core/events.ts';
 import { buildView } from '../../shared/view.ts';
 import { beatMs } from '../player.ts';
 import { cueFor } from '../scene/director.ts';
@@ -9,6 +9,8 @@ import { caseNo, eyesArt, sceneFamily, type Gallery } from './pick.ts';
 /** Длительность показа и наименьший промежуток между началами двух показов при обычной скорости. */
 export const SCENE_MS = 1900;
 const GAP_MS = 4000;
+/** Согласие звучит часто: ему полнокадровый рисунок положен реже, чем спору. */
+const QUIET_GAP_MS = 9000;
 /** Второй раз за дело тот же повод показываем другим рисунком и не раньше, чем через столько. */
 const AGAIN_MS = 15000;
 
@@ -20,6 +22,12 @@ function pairOf(events: readonly CourtEvent[], i: number): string | null {
   return PROVIDERS.filter((id) => id === speaker || id === against).join('-');
 }
 
+/** Исход опыта одним словом. Повторы разошлись или опыт не запустился — слова нет. */
+function outcomeOf(d: Record<string, unknown>): string | null {
+  const all = new Set([d.outcome, ...(Array.isArray(d.repeats) ? d.repeats : [])]);
+  return all.size !== 1 ? null : all.has('ASSERTION_FAILED') ? 'probe-failed' : all.has('PASSED') ? 'probe-passed' : null;
+}
+
 /** Номер события -> рисунок. Каждый рисунок не больше одного раза за дело, вариант выбирает номер дела; продолжение журнала прошлых решений не меняет. */
 export function scenesOf(events: readonly CourtEvent[], art: Gallery = ART): ReadonlyMap<number, string> {
   const show = new Map<number, string>();
@@ -27,6 +35,9 @@ export function scenesOf(events: readonly CourtEvent[], art: Gallery = ART): Rea
   const shownAt = new Map<string, number>();
   const n = caseNo(events[0]?.caseId ?? '');
   const accused = new Set<string>();
+  const members = events[0]?.type === 'CASE_OPENED' ? events[0].data.providers : null;
+  const team = new Set<string>(Array.isArray(members) ? members : PROVIDERS);
+  const fixers = new Map<unknown, string>();
   let at = 0, last = -Infinity;
   events.forEach((e, i) => {
     const d = e.data;
@@ -34,6 +45,12 @@ export function scenesOf(events: readonly CourtEvent[], art: Gallery = ART): Rea
     let want: string[] = [];
     let gap = GAP_MS;
     switch (e.type) {
+      case 'CASE_OPENED': {
+        const all = PROVIDERS.filter((id) => team.has(id));
+        want = all.length === 3 ? ['open-trio'] : all.length === 2 ? [`open-${all.join('-')}`] : [];
+        break;
+      }
+      case 'CLAIM_DROPPED': if (isMisquote(e)) want = ['misquote']; break;
       case 'CLAIM':
         if (player && !accused.has(e.actor)) want = [`claim-${e.actor}`];
         accused.add(e.actor);
@@ -43,17 +60,33 @@ export function scenesOf(events: readonly CourtEvent[], art: Gallery = ART): Rea
         if (pair) want = [`clash-${pair}`];
         break;
       }
+      case 'SUPPORT':
+        if (player) want = [`${d.verdict === 'maintain' ? 'maintain' : 'agree'}-${e.actor}`];
+        if (d.verdict !== 'maintain') gap = QUIET_GAP_MS;
+        break;
       case 'CONCESSION': if (player) want = [`concede-${e.actor}`]; break;
       // Ирис на рисунке, только если опыт в журнале начала она сама. Иначе лаборатория без людей.
       case 'NOTE': if (e.actor === 'agy' && e.key?.startsWith('note:probe:')) want = ['lab-1']; break;
       case 'TEST_STARTED':
         if (d.phase !== 'suite' && d.phase !== 'after') want = e.actor === 'agy' ? ['lab-1', 'lab-2'] : ['lab-2'];
         break;
-      case 'PATCH_VERIFIED': want = ['patch-verified']; break;
-      case 'CASE_PAUSED': want = ['recess']; break;
-      case 'PROVIDER_WAIVED': want = [`lost-seat-${String(d.provider)}`, 'lost-seat']; break;
+      // Опыт на исходном коде. Повтор с исправлением покажет PATCH_VERIFIED.
+      case 'TEST_FINISHED': {
+        const result = (d.phase ?? 'before') === 'before' && d.claim ? outcomeOf(d) : null;
+        if (result) want = [result];
+        break;
+      }
+      case 'PATCH_CREATED': if (player) fixers.set(d.claim, e.actor); break;
+      // На рисунке тот, кто исправил. Автор неизвестен — рисунка нет.
+      case 'PATCH_VERIFIED': {
+        const by = fixers.get(d.claim) ?? [...fixers.values()].at(-1);
+        if (by) want = [...(by === 'agy' ? ['patch-verified'] : []), `verdict-fixed-${by}`];
+        break;
+      }
+      case 'CASE_PAUSED': want = team.size === 3 && n % 2 ? ['recess-trio', 'recess'] : ['recess']; break;
+      case 'PROVIDER_WAIVED': team.delete(String(d.provider)); want = [`lost-seat-${String(d.provider)}`, 'lost-seat']; break;
       // Последний кадр дела: ждать нечего, достаточно, чтобы прошлый рисунок успел уйти.
-      case 'CASE_COMPLETED': want = ['closed']; gap = SCENE_MS; break;
+      case 'CASE_COMPLETED': want = team.size === 3 ? ['closed'] : ['recess']; gap = SCENE_MS; break;
     }
     const ready = want.filter((w) => at - (shownAt.get(w) ?? -Infinity) >= AGAIN_MS)
       .map((w) => [w, sceneFamily(w, n, art).find((p) => !used.has(p))] as const).find(([, p]) => p);

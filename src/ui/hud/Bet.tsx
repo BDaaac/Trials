@@ -36,7 +36,7 @@ export function Bet({ m, wide }: { m: Moment; wide: boolean }) {
   const Icon = result && RESULT[result].icon;
   return (
     <Soft>
-      {settings.bets && claim && (
+      {settings.bets && claim && (!side || open) && (
         <section key={result ? 'result' : claim.id} className={`bet ${result ? `bet--result bet--${result}` : wide ? 'bet--wide' : side ? `bet--duel bet--${side}` : ''}`} aria-label={`Ваша ставка, улика ${claim.evidence}`}>
           {result && Icon ? (
             <p className="bet__result" role="status"><i aria-hidden="true"><Icon /></i><b><Kin>{RESULT[result].word}</Kin></b><span>Ваша ставка: {PICK_LABEL[bet.pick].toLowerCase()}</span></p>

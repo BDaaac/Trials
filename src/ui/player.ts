@@ -1,5 +1,5 @@
 // Проигрыватель: курсор по событиям журнала. Не знает ни о сцене, ни о том, идёт ли дело вживую.
-import type { CourtEvent } from '../core/events.ts';
+import { isMisquote, type CourtEvent } from '../core/events.ts';
 import { buildView } from '../shared/view.ts';
 
 export interface PlayerState {
@@ -17,8 +17,8 @@ const QUICK = new Set(['ACTIVITY', 'ATTEMPT_STARTED', 'QUOTA', 'PROVIDER_STATUS'
 /** Печать идёт 24 мс на знак (hud/Speech.tsx): даже очень длинный текст обязан допечататься. */
 const typed = (n: number) => 900 + n * 24;
 /** События с полнокадровым рисунком: он идёт 1,9 с и не должен обрываться следующей репликой. */
-const STAGED = new Set(['TEST_STARTED', 'PATCH_VERIFIED', 'CASE_PAUSED', 'PROVIDER_WAIVED']);
-const isStaged = (e: CourtEvent) => (STAGED.has(e.type) && e.data.phase !== 'suite' && e.data.phase !== 'after') || !!e.key?.startsWith('note:probe:');
+const STAGED = new Set(['CASE_OPENED', 'TEST_STARTED', 'PATCH_VERIFIED', 'CASE_PAUSED', 'PROVIDER_WAIVED']);
+const isStaged = (e: CourtEvent) => (STAGED.has(e.type) && e.data.phase !== 'suite' && e.data.phase !== 'after') || !!e.key?.startsWith('note:probe:') || isMisquote(e);
 const SPOKEN = new Set(['CLAIM', 'OBJECTION', 'SUPPORT', 'CONCESSION', 'PATCH_REVIEWED']);
 
 const beats = new WeakMap<CourtEvent, number>();

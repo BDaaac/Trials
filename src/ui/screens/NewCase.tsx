@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { PROVIDERS, type ProviderId } from '../../core/events.ts';
-import { finderOf, type CaseMode, type CaseRequest, type RepoInfo } from '../../shared/api.ts';
+import { finderOf, type CaseMode, type CaseRequest, type ProviderInfo, type RepoInfo } from '../../shared/api.ts';
 import { languagesOf } from '../../shared/languages.ts';
-import { CAST } from '../../shared/view.ts';
+import { CAST, modelName } from '../../shared/view.ts';
 import { api } from '../api.ts';
 import {
-  Backdrop, BranchIcon, Button, canPrepare, Checkbox, CloseIcon, Display, Field, FolderIcon, Folder, IconButton, Kin, Legend, LinkIcon, LockIcon, Radio, Range, RepoIcon,
+  Backdrop, BranchIcon, Button, canPrepare, Checkbox, CloseIcon, Display, Field, FolderIcon, Folder, IconButton, Kin, Legend, LinkIcon, LockIcon, Portrait, Radio, Range, RepoIcon,
   sandboxText, Screen, Select, Spinner, StatusMark, Tabs, Toggle, useSandbox, WarnIcon, type SandboxState,
 } from '../kit/index.ts';
-import { act, useApp } from '../store.ts';
+import { act, getApp, useApp } from '../store.ts';
 import { Book } from './newcase/Book.tsx';
 import { count, files, findBlock, groupExcluded, isBlocked, patchRequest, size, useCaseList, usePreview, useRepo, withScope, type Preview, type Tab } from './newcase/model.ts';
 import './NewCase.css';
@@ -105,6 +105,36 @@ function Rules({ request, change, setMode }: Form & { setMode: (m: CaseMode) => 
           options={[{ value: 'ask', label: 'Спросить меня' }, { value: 'continue', label: 'Идти без него' }]} />
       </div>
       <Checkbox checked={request.allowDeps} onChange={(allowDeps) => change({ allowDeps })} hint="Один раз, из официальных реестров, внутри Docker. Сами опыты идут без сети.">Можно скачать зависимости проекта</Checkbox>
+    </>
+  );
+}
+
+/** У каждого героя своя модель. Пустой выбор ничего программе не передаёт. */
+function Minds({ request, providers }: { request: CaseRequest; providers: ProviderInfo[] | null }) {
+  const pick = (id: ProviderId, model: string) => {
+    const { [id]: _, ...rest } = request.models ?? {};
+    const models = model ? { ...rest, [id]: model } : rest;
+    patchRequest({ models });
+    void act.saveSettings({ ...getApp().settings, models });
+  };
+  return (
+    <>
+      <ul className="nc__minds">
+        {PROVIDERS.filter((id) => request.providers.includes(id)).map((id) => {
+          const list = providers?.find((p) => p.id === id)?.models ?? [];
+          const own = list.find((m) => m.byDefault), chosen = request.models?.[id] ?? '';
+          const options = [{ value: '', label: own ? `По умолчанию (${own.name})` : 'По умолчанию' }, ...list.map((m) => ({ value: m.id, label: m.name }))];
+          // Выбранная раньше модель могла пропасть из списка. Молча не меняем: решает человек.
+          if (chosen && !list.some((m) => m.id === chosen)) options.push({ value: chosen, label: `${modelName(chosen)}${providers ? ', нет в списке' : ''}` });
+          return (
+            <li key={id}>
+              <Portrait who={id} pose="think" tone="role" className="nc__mind" />
+              <Select label={`${CAST[id].name}, ${CAST[id].cli}`} value={chosen} options={options} onChange={(m) => pick(id, m)} />
+            </li>
+          );
+        })}
+      </ul>
+      <p className="nc__hint">Выбор запомнится для следующих дел. Сильная модель быстрее тратит лимит.</p>
     </>
   );
 }
@@ -221,10 +251,11 @@ export default function NewCase() {
           <>
             <Unsaved {...form} />
             <Tabs id="nc" label="Настройка дела" value={tab} onChange={setTab} className="nc__tabs"
-              options={[{ value: 'area', label: 'Область' }, { value: 'rules', label: 'Правила' }, { value: 'snapshot', label: 'Снимок', badge: preview.state === 'busy' ? <Spinner /> : excluded ? <b className="nc__badge" title={`Не войдёт: ${count(excluded, 'файл', 'файла', 'файлов')}`}>{excluded}</b> : undefined }]} />
+              options={[{ value: 'area', label: 'Область' }, { value: 'rules', label: 'Правила' }, { value: 'models', label: 'Модели' }, { value: 'snapshot', label: 'Снимок', badge: preview.state === 'busy' ? <Spinner /> : excluded ? <b className="nc__badge" title={`Не войдёт: ${count(excluded, 'файл', 'файла', 'файлов')}`}>{excluded}</b> : undefined }]} />
             <div className="nc__panel" id="nc-panel" role="tabpanel" aria-labelledby={`nc-${tab}`}>
               {tab === 'area' && <Area {...form} preview={preview} box={box} />}
               {tab === 'rules' && <Rules {...form} setMode={setMode} />}
+              {tab === 'models' && <Minds request={request} providers={providers} />}
               {tab === 'snapshot' && <Contents {...form} preview={preview} />}
             </div>
           </>

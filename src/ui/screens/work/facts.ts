@@ -1,7 +1,7 @@
 // Факты о работе участников, которые экраны 05, 06, 12 и 13 считают прямо по журналу.
 import { PROVIDERS, type CourtEvent, type ProviderId } from '../../../core/events.ts';
 import type { CaseStatus } from '../../../shared/api.ts';
-import { failureLabel, STAGE_LABEL, type CaseView, type Line, type ProviderView } from '../../../shared/view.ts';
+import { activityOf, failureLabel, STAGE_LABEL, type CaseView, type Line, type ProviderView } from '../../../shared/view.ts';
 import type { MarkTone } from '../../kit/index.ts';
 
 /** 0:46, 12:05, 1:02:33 */
@@ -184,10 +184,10 @@ export function lastSaid(view: CaseView, who: ProviderId): string | null {
   return `${SAID[l.kind]}${c ? `, улика ${c.evidence}` : ''}`;
 }
 
-export function doingOf(p: ProviderView, view: CaseView, status: CaseStatus): Doing {
+export function doingOf(p: ProviderView, view: CaseView, status: CaseStatus, now: number): Doing {
   switch (p.state) {
     case 'working':
-      return status === 'running' || status === 'done' ? { tone: 'wait', word: 'в работе', text: p.activity } : { tone: 'warn', word: 'прервано', text: 'ответ не получен' };
+      return status === 'running' || status === 'done' ? { tone: 'wait', word: 'в работе', text: activityOf(p, now) } : { tone: 'warn', word: 'прервано', text: 'ответ не получен' };
     case 'done': return { tone: 'ok', word: 'готово', text: 'работа сдана' };
     case 'failed': return p.problem?.kind === 'STOPPED' ? { tone: 'warn', word: 'прервано', text: 'остановлено вами' } : { tone: 'bad', word: 'ошибка', text: failureLabel(p.problem?.kind ?? '') };
     case 'waived': return { tone: 'off', word: 'вне дела', text: 'дело идёт без участника' };

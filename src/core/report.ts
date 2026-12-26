@@ -1,5 +1,5 @@
 import type { CaseSummary } from '../shared/api.ts';
-import { CAST, STATUS_LABEL, actorName, countClaims, failureLabel, type CaseView, type ClaimView } from '../shared/view.ts';
+import { CAST, STATUS_LABEL, actorName, countClaims, failureLabel, modelName, type CaseView, type ClaimView } from '../shared/view.ts';
 import { PROVIDERS } from './events.ts';
 
 const OUTCOME: Record<string, string> = {
@@ -22,7 +22,7 @@ export function reportMarkdown(v: CaseView, s: CaseSummary): string {
     '## Участники', '',
     ...PROVIDERS.filter((p) => v.providers[p].state !== 'absent').map((p) => {
       const x = v.providers[p];
-      return `- ${CAST[p].name} (${CAST[p].cli}): ${x.problem ? failureLabel(x.problem.kind) : x.state === 'waived' ? 'выбыл из дела' : x.waits || 'работа сдана'}`;
+      return `- ${CAST[p].name} (${CAST[p].cli}${x.model ? `, модель ${plain(modelName(x.model))}` : v.demo ? '' : ', модель по умолчанию'}): ${x.problem ? failureLabel(x.problem.kind) : x.state === 'waived' ? 'выбыл из дела' : x.waits || 'работа сдана'}`;
     }), '',
   ];
   for (const c of v.claims) {

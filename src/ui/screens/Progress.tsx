@@ -1,8 +1,9 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { PROVIDERS, type CourtEvent, type ProviderId } from '../../core/events.ts';
-import { actorName, CAST, type CaseView, type Line, type LineKind, type Pose } from '../../shared/view.ts';
+import { actorName, CAST, modelName, type CaseView, type Line, type LineKind, type Pose } from '../../shared/view.ts';
 import { api } from '../api.ts';
-import { Waiting } from '../art/ArtBack.tsx';
+import { Vigil } from '../art/Vigil.tsx';
+import { useWatch } from '../hud/moment.ts';
 import { heroArt } from '../art/pick.ts';
 import {
   Backdrop, Button, CheckIcon, Dialog, Display, DocIcon, FileIcon, FlaskIcon, Folder, FolderIcon, GavelIcon, Kin, LayersIcon, MinusIcon, PlayIcon,
@@ -59,7 +60,7 @@ function Track({ who, all, events, now }: { who: ProviderId; all: Attempt[]; eve
 
 function Activity({ text, tone }: { text: string; tone: string }) {
   const path = /^читает (.+)$/.exec(text)?.[1];
-  const icon = path ? <FileIcon /> : /ищет/.test(text) ? <SearchIcon /> : /опыт|тест/.test(text) ? <FlaskIcon /> : tone === 'bad' ? <WarnIcon /> : tone === 'ok' ? <CheckIcon /> : tone === 'off' ? <MinusIcon /> : /ждёт/.test(text) ? <TimerIcon /> : <LayersIcon />;
+  const icon = path || text.startsWith('новых файлов') ? <FileIcon /> : /ищет/.test(text) ? <SearchIcon /> : /опыт|тест/.test(text) ? <FlaskIcon /> : tone === 'bad' ? <WarnIcon /> : tone === 'ok' ? <CheckIcon /> : tone === 'off' ? <MinusIcon /> : /ждёт/.test(text) ? <TimerIcon /> : <LayersIcon />;
   return (
     <p className="pr__doing" title={text}>
       <i aria-hidden="true">{icon}</i>
@@ -70,7 +71,7 @@ function Activity({ text, tone }: { text: string; tone: string }) {
 
 function Row({ who, view, events, attempts, now, real }: { who: ProviderId; view: CaseView; events: readonly CourtEvent[]; attempts: Attempt[]; now: number; real: Parameters<typeof doingOf>[2] }) {
   const p = view.providers[who];
-  const d = doingOf(p, view, real);
+  const d = doingOf(p, view, real, now);
   const working = p.state === 'working' && d.tone === 'wait';
   const last = attempts.findLast((a) => a.who === who);
   const time = working ? now - p.since : last ? (last.end ?? now) - last.start : null;
@@ -78,7 +79,7 @@ function Row({ who, view, events, attempts, now, real }: { who: ProviderId; view
   return (
     <li className={`pr__row pr__row--${who} ${out ? 'is-out' : ''}`} style={{ '--role': CAST[who].color } as CSSProperties}>
       <div className="pr__face"><Portrait who={who} pose={POSE[p.state] ?? 'idle'} art={heroArt(view, who, POSE[p.state] ?? 'idle', view.lastSeq)} tone="role" pop dim={out} /></div>
-      <h2 className="pr__name"><b><Kin>{CAST[who].name}</Kin></b><i aria-hidden="true">/</i><span>{CAST[who].cli}</span></h2>
+      <h2 className="pr__name"><b><Kin>{CAST[who].name}</Kin></b><i aria-hidden="true">/</i><span>{CAST[who].cli}</span>{p.model && <small title={`Модель: ${p.model}`}>{modelName(p.model)}</small>}</h2>
       <Activity text={d.text} tone={d.tone} />
       <Track who={who} all={attempts} events={events} now={now} />
       <div className="pr__side">
@@ -117,6 +118,7 @@ export default function Progress() {
   const { file, view, events, now, live } = here;
   const real = file?.summary.status ?? 'done';
   const attempts = useMemo(() => attemptsOf(events), [events]);
+  const watch = useWatch(events, view.lastSeq, now);
   const [ask, setAsk] = useState(false);
   const { busy, run } = useBusy();
   useRecoveryJump(real);
@@ -129,7 +131,7 @@ export default function Progress() {
   });
 
   return (
-    <Screen label="Ход проверки" className="pr" backdrop={<Waiting view={view} at={[0.5, 0.3]} fallback={<Backdrop seed={6} focus={[900, 260]} splats={9} dark="right" />} />}>
+    <Screen label="Ход проверки" className="pr" backdrop={<Vigil path={watch?.path ?? null} at={[0.5, 0.3]} fallback={<Backdrop seed={6} focus={[900, 260]} splats={9} dark="right" />} />}>
       <p className="vh" role="status">{`${state}. ${stageLabel(view)}`}</p>
       <header className="pr__head">
         <Display as="h1" size="xl" slab="yellow" bolt under>Ход проверки</Display>

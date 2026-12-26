@@ -3,7 +3,15 @@ import type { CourtEvent, ProviderId } from '../core/events.ts';
 
 export type ScopeKind = 'project' | 'changes' | 'folder';
 
+/** Оставляет только записи, похожие на выбор модели. */
+export const cleanModels = (m: unknown): Models =>
+  Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([p, id]) => ['claude', 'codex', 'agy'].includes(p) && isModelId(id)));
+
 export type CaseMode = 'full' | 'lead' | 'fast';
+
+export type Models = Partial<Record<ProviderId, string>>;
+/** Название уходит в командную строку CLI, поэтому не может начинаться с дефиса и содержать пробелы. */
+export const isModelId = (s: unknown): s is string => typeof s === 'string' && /^[A-Za-z0-9][\w.:[\]-]{0,80}$/.test(s);
 
 export interface CaseRequest {
   repo: string;
@@ -17,6 +25,8 @@ export interface CaseRequest {
   mode: CaseMode;
   /** Кто ищет ошибки в режиме lead. В других режимах и в старых делах поля нет. */
   finder?: ProviderId;
+  /** Модель героя. Нет записи — программа берёт свою по умолчанию. */
+  models?: Models;
   maxClaims: number;
   /** Разрешено ли один раз скачать зависимости проекта из официальных реестров. */
   allowDeps: boolean;
@@ -41,6 +51,8 @@ export interface ProviderInfo {
   /** Готовая фраза для человека, null — всё в порядке. */
   problem: string | null;
   quota: { window: string; usedFraction: number; resetsAt: string | null }[];
+  /** Из чего можно выбрать. Пусто — программа список не дала. */
+  models: { id: string; name: string; byDefault?: boolean }[];
 }
 
 export interface SandboxInfo {
@@ -127,10 +139,12 @@ export interface Settings {
   bets: boolean;
   onClose: 'ask' | 'background' | 'stop';
   castSeen: boolean;
+  /** Последний выбор моделей: с него начинается следующее дело. */
+  models: Models;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  textScale: 1, motion: 'system', softFlash: false, sound: true, volume: 0.6, music: true, musicVolume: 0.5, playbackRate: 1, bets: true, onClose: 'ask', castSeen: false,
+  textScale: 1, motion: 'system', softFlash: false, sound: true, volume: 0.6, music: true, musicVolume: 0.5, playbackRate: 1, bets: true, onClose: 'ask', castSeen: false, models: {},
 };
 
 export type ArtifactKind = 'source' | 'test' | 'log' | 'patch';

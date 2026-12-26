@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { CHARACTER_FILE, CHARACTER_MAX, characterNote } from '../src/core/characters.ts';
 import { PROVIDERS, type CourtEvent, type FactStatus } from '../src/core/events.ts';
-import { RAVEN, RAVEN_STAGE, RAVEN_VERDICT } from '../src/shared/raven.ts';
+import { RAVEN, RAVEN_STAGE, RAVEN_VERDICT, RAVEN_WAIT } from '../src/shared/raven.ts';
 import { buildView, CAST, STAGE_LABEL } from '../src/shared/view.ts';
 
 const dir = resolve(import.meta.dirname, '../resources/characters');
@@ -47,6 +47,6 @@ test('слова ворона: фраза на каждый этап, исход
     assert.ok(a!.endsWith(RAVEN_VERDICT[status][0]!) && b!.endsWith(RAVEN_VERDICT[status][1]!), a);
   }
   // Файл ворона обещает фразы, которые он и правда говорит.
-  const said = JSON.stringify([RAVEN_STAGE, RAVEN_VERDICT, RAVEN]);
+  const said = JSON.stringify([RAVEN_STAGE, RAVEN_VERDICT, RAVEN, RAVEN_WAIT]);
   for (const [, phrase] of readFileSync(join(dir, 'raven.md'), 'utf8').matchAll(/«(.+?)»/g)) assert.ok(said.includes(phrase!), phrase);
 });
