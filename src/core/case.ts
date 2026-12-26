@@ -444,7 +444,7 @@ export class CaseRun {
     dropped.forEach((d, i) => drop(d.provider, d.title, d.reason, `q${i}`));
     const inside = claims.filter((c) => scope.has(c.file) || (drop(c.author, c.title, 'Файл вне области проверки.', c.id), false));
     const taken = inside.slice(0, this.#o.request.maxClaims);
-    inside.slice(taken.length).forEach((c) => drop(c.author, c.title, 'Не разбиралась: достигнут предел обвинений в этом деле.', c.id));
+    inside.slice(taken.length).forEach((c) => drop(c.author, c.title, 'Достигнут предел обвинений в этом деле.', c.id));
     for (const c of taken) {
       this.#emit({
         actor: c.author, type: 'CLAIM', key: `claim:${c.id}`,
@@ -742,8 +742,14 @@ export class CaseRun {
     for (const probe of ready) {
       const { claim } = probe;
       const say = reviews.get(claim.id);
-      this.#note(!say ? 'Рецензии на опыт нет.' : `${say.relevant ? 'Опыт проверяет именно это обвинение.' : 'Опыт не принят.'} ${short(say.reason, 200)}`,
-        `relevance:${claim.id}`, claim.id, say?.by ?? 'court');
+      const why = say ? short(say.reason, 200) : '';
+      this.#emit({
+        actor: say?.by ?? 'court', type: 'NOTE', key: `note:relevance:${claim.id}`,
+        data: {
+          claim: claim.id, relevant: say?.relevant ?? null,
+          text: !say ? 'Рецензии на опыт нет.' : say.relevant ? why || 'Опыт проверяет именно это обвинение.' : `Опыт не принят. ${why}`.trim(),
+        },
+      });
       const runs = await this.#trial(probe, this.#files, 'before');
       rule(claim, [{
         id: `${claim.id}-v${probe.version}`, outcomes: runs.map((r) => r.outcome), relevanceApproved: say?.relevant ?? null,

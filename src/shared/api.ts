@@ -135,7 +135,7 @@ export interface Settings {
   music: boolean;
   musicVolume: number;
   playbackRate: 1 | 2 | 4;
-  /** Ставка зрителя в зале. Сами ставки хранит окно, сюда они не попадают. */
+  /** Ставка зрителя в зале: включают в настройках. Сами ставки хранит окно, сюда они не попадают. */
   bets: boolean;
   onClose: 'ask' | 'background' | 'stop';
   castSeen: boolean;
@@ -144,7 +144,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  textScale: 1, motion: 'system', softFlash: false, sound: true, volume: 0.6, music: true, musicVolume: 0.5, playbackRate: 1, bets: true, onClose: 'ask', castSeen: false, models: {},
+  textScale: 1, motion: 'system', softFlash: false, sound: true, volume: 0.6, music: true, musicVolume: 0.5, playbackRate: 1, bets: false, onClose: 'ask', castSeen: false, models: {},
 };
 
 export type ArtifactKind = 'source' | 'test' | 'log' | 'patch';

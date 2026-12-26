@@ -23,7 +23,7 @@ const NOTHING: Record<Exclude<Filter, 'all'>, string> = {
   confirmed: 'Ни одно обвинение не подтверждено опытом.',
   refuted: 'Ни одно обвинение не опровергнуто.',
   open: 'Все обвинения решены.',
-  dropped: 'Все находки допущены к рассмотрению.',
+  dropped: 'Суд разобрал все находки.',
 };
 
 function ClaimRow({ claim }: { claim: ClaimView }) {
@@ -51,7 +51,7 @@ const DroppedRow = ({ d }: { d: Dropped }) => (
   <li>
     <Cell className="sm__row sm__row--out">
       {d.who && <span className="sm__face"><Portrait who={d.who} pose="idle" dim /></span>}
-      <p className="sm__text"><span className="sm__name">{d.title}</span><span className="sm__why">Не допущено: {d.reason || 'причина не записана'}</span></p>
+      <p className="sm__text"><span className="sm__name">{d.title}</span><span className="sm__why">{d.reason || 'Причина не записана.'}</span></p>
     </Cell>
   </li>
 );
@@ -123,7 +123,7 @@ function Shares({ list }: { list: Contribution[] }) {
               <div><dt>Находок</dt><dd>{x.found}</dd></div>
               <div><dt>Совпало с другими</dt><dd>{x.matched}</dd></div>
               <div><dt>Отпало после спора</dt><dd>{x.withdrawn}</dd></div>
-              <div><dt>Суд не допустил</dt><dd>{x.dropped}</dd></div>
+              <div><dt>Не разобрано</dt><dd>{x.dropped}</dd></div>
             </dl>
             <p>{x.tokens ? `Токены по собственному счёту: на входе ${num(x.tokens.input)}, из них из кэша ${num(x.tokens.cached)}; на выходе ${num(x.tokens.output)}.` : 'Расход токенов в журнале не записан.'}
               {x.tokens && x.untold > 0 && ` Без счёта: ${plural(x.untold, 'ответ', 'ответа', 'ответов')}.`}</p>
@@ -185,7 +185,7 @@ export default function Summary() {
               { value: 'confirmed', label: 'Подтверждено', badge: <b className="sm__n">{n.confirmed}</b> },
               { value: 'refuted', label: 'Опровергнуто', badge: <b className="sm__n">{n.refuted}</b> },
               { value: 'open', label: 'Без решения', badge: <b className="sm__n">{n.open}</b> },
-              { value: 'dropped', label: 'Не допущено', badge: <b className="sm__n">{dropped.length}</b> },
+              { value: 'dropped', label: 'Не разобрано', badge: <b className="sm__n">{dropped.length}</b> },
             ]} />
           )}
           <div className="sm__list" id="sm-panel" role={total + dropped.length ? 'tabpanel' : undefined} tabIndex={-1} data-scroll>

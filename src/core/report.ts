@@ -18,7 +18,7 @@ export function reportMarkdown(v: CaseView, s: CaseSummary): string {
     ...(v.demo ? ['> ДЕМО. Это заранее записанное дело, а не проверка вашего кода.', ''] : []),
     `Ревизия: ${v.baseSha || 'не указана'}, ветка ${plain(v.branch)}.${s.startedAt ? ` Начато ${s.startedAt}.` : ''}`,
     `Файлов в снимке: ${v.files}, исключено: ${v.excluded}.`, '',
-    `Подтверждено: ${n.confirmed}. Опровергнуто: ${n.refuted}. Без решения: ${n.open}. Не допущено к разбору: ${v.dropped}.`, '',
+    `Подтверждено: ${n.confirmed}. Опровергнуто: ${n.refuted}. Без решения: ${n.open}. Не разобрано: ${v.dropped}.`, '',
     '## Участники', '',
     ...PROVIDERS.filter((p) => v.providers[p].state !== 'absent').map((p) => {
       const x = v.providers[p];
@@ -40,7 +40,8 @@ export function reportMarkdown(v: CaseView, s: CaseSummary): string {
     }
     if (c.patch) {
       const st = { proposed: 'предложено', verified: 'проверено', rejected: 'отклонено' }[c.patch.status];
-      out.push(`Исправление ${st}: ${c.patch.files.map(plain).join(', ')}. ${plain(c.patch.explanation)}`, ...c.patch.problems.map((p) => `- ${plain(p)}`), '');
+      out.push(`Исправление ${st}: ${c.patch.files.map(plain).join(', ')}. ${plain(c.patch.explanation)}`, ...c.patch.problems.map((p) => `- ${plain(p)}`),
+        ...(c.patch.review?.reason ? [`- Рецензия, ${CAST[c.patch.review.actor].name}: ${plain(c.patch.review.reason)}`] : []), '');
     }
   }
   out.push('Исправления не применялись. Исходный репозиторий не изменялся.', '');

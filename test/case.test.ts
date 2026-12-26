@@ -197,7 +197,7 @@ test('Полное дело: ошибка подтверждена опытом,
   assert.equal(f2!.status, 'INSUFFICIENT_EVIDENCE');
   assert.ok(f2!.replies.some((r) => r.quoteVerified));
   assert.ok(f2!.replies.some((r) => r.verdict === 'concede'));
-  assert.equal(v.dropped, 1, 'находка с несуществующей цитатой не допущена');
+  assert.equal(v.dropped, 1, 'находку с несуществующей цитатой не разбирают');
 
   // Патч ложится на чистую копию исходного репозитория, сам репозиторий не тронут.
   const patch = join(c.dir, 'patches/F01.patch');
@@ -288,6 +288,25 @@ test('Опыт, который рецензент не принял, ничег�
   const v = buildView(journal.events);
   assert.equal(v.claims[0]!.status, 'INSUFFICIENT_EVIDENCE');
   assert.equal(v.claims[0]!.patch, null);
+  journal.close();
+});
+
+test('Рецензент против: исправление отклонено, и причина видна', async () => {
+  const c = open((step, p, s, n) => (step === 'review' ? { reviews: [{ claim: 'F01', approved: false, speech: 'Не дам.', reason: 'Пропадает запасной результат.' }] } : HAPPY(step, p, s, n)));
+  const { journal, run } = c.boot();
+  assert.equal(await run.run(), 'done');
+  const patch = buildView(journal.events).claims[0]!.patch!;
+  assert.equal(patch.status, 'rejected');
+  assert.deepEqual([patch.review!.approved, patch.review!.reason], [false, 'Пропадает запасной результат.']);
+  journal.close();
+});
+
+test('Рецензия на опыт звучит словами участника, без приписки программы', async () => {
+  const { journal, run } = open(HAPPY).boot();
+  assert.equal(await run.run(), 'done');
+  const said = journal.events.filter((e) => e.key?.startsWith('note:relevance:'));
+  assert.ok(said.length);
+  for (const e of said) assert.deepEqual([e.data.text, e.data.relevant], ['Тот же путь.', true]);
   journal.close();
 });
 

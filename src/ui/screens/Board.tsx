@@ -209,7 +209,7 @@ export default function Board() {
   const facts = [
     view.files && n > 3 ? `В снимке ${plural(view.files, 'файл', 'файла', 'файлов')}` : null,
     view.claims.length > MAX ? `На доске ${MAX} из ${view.claims.length}` : null,
-    dropped ? `Не допущено: ${dropped}` : null,
+    dropped ? `Не разобрано: ${dropped}` : null,
   ].filter(Boolean);
 
   return (

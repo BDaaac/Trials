@@ -22,6 +22,7 @@ function Review({ claim, view, state }: { claim: ClaimView; view: CaseView; stat
           <Portrait who={p.review.actor} pose={p.review.approved ? 'idle' : 'object'} tone="role" className="pt-say__face" />
           <p className="pt-say__who"><b><Kin>{CAST[p.review.actor].name}</Kin></b><StatusMark tone={p.review.approved ? 'ok' : 'bad'}>{p.review.approved ? 'Одобряет' : 'Не одобряет'}</StatusMark></p>
           {p.review.text && <p className="pt-say__text">{p.review.text}</p>}
+          {p.review.reason && <p className="pt-say__why">{p.review.reason}</p>}
         </div>
       ) : <p className="pt-review__none">{view.status === 'running' ? 'Рецензии ещё нет.' : 'Рецензии нет.'}</p>}
       <div className="pt-why">

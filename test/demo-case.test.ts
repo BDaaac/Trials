@@ -93,7 +93,7 @@ test('вердикты следуют из записанных исходов',
     }
     const ruling = ruleOnClaim(before.map((r) => ({
       id: r.runId, outcomes: r.repeats as RunOutcome[],
-      relevanceApproved: events.some((e) => e.type === 'NOTE' && e.data.claim === c.id && e.actor !== 'agy' && String(e.data.text).startsWith('Опыт проверяет именно это обвинение.')),
+      relevanceApproved: events.some((e) => e.type === 'NOTE' && e.data.claim === c.id && e.actor !== 'agy' && e.data.relevant === true),
       failedForClaimedReason: repeatsOf(r).every((x) => x.outcome === 'PASSED' || failedAsClaimed(x, c.id)),
     })));
     assert.equal(c.status, ruling.status, c.id);

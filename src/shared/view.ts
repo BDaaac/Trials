@@ -85,7 +85,7 @@ export interface PatchView {
   author: ProviderId;
   explanation: string;
   files: string[];
-  review: { actor: ProviderId; approved: boolean; text: string } | null;
+  review: { actor: ProviderId; approved: boolean; text: string; reason: string } | null;
   status: 'proposed' | 'verified' | 'rejected';
   problems: string[];
 }
@@ -333,7 +333,7 @@ export function buildView(events: readonly CourtEvent[], supplement: Supplement 
       }
       case 'CLAIM_DROPPED':
         v.dropped++;
-        say('info', `Находка «${str(d.title)}» не допущена: ${str(d.reason)}`, null, 'think');
+        say('info', `Находку «${str(d.title)}» суд не разбирал. ${str(d.reason)}`, null, 'think');
         break;
       case 'OBJECTION':
       case 'SUPPORT':
@@ -417,7 +417,7 @@ export function buildView(events: readonly CourtEvent[], supplement: Supplement 
       case 'PATCH_REVIEWED': {
         const c = d.claim ? claimOf(str(d.claim), e.actor, {}) : v.claims.findLast((x) => x.patch);
         const approved = d.approved !== false;
-        if (c?.patch) c.patch.review = { actor: e.actor as ProviderId, approved, text: str(d.text) };
+        if (c?.patch) c.patch.review = { actor: e.actor as ProviderId, approved, text: str(d.text), reason: str(d.reason) };
         say('patch', str(d.text), c?.id ?? null, approved ? 'speak' : 'object');
         break;
       }

@@ -167,7 +167,7 @@ export function Coverage({ view }: { view: CaseView }) {
   const facts: [string, string][] = [
     ['Файлов в снимке', String(view.files)],
     ['Исключено из проверки', String(view.excluded)],
-    ['Обвинений не допущено', String(view.dropped)],
+    ['Находок не разобрано', String(view.dropped)],
     ['Тесты проекта', suite ? `${passed(suite) ? 'Прошли' : suite.outcome === 'ASSERTION_FAILED' ? 'Не прошли' : outcomeLabel(suite)}${suite.total ? `, ${suite.passed} из ${suite.total}` : ''}` : 'Не запускали'],
   ];
   const seen = (['claude', 'codex', 'agy'] as const).filter((w) => view.providers[w].state !== 'absent');
